@@ -14,7 +14,7 @@ This is a summary of how the mod affects items with default settings.
 * **Eclipse Lite**: Lesser change. Reduced initial barrier gain (configurable), but increased barrier gain per stack (configurable).
 * **Warped Echo**: Substantial change. Reduced initial damage absorption (configurable) and removed damage spread count stacking (configurable). Damage absorption and cooldown reduction now scale per stack (fully configurable).
 * **Box of Dynamite**: Stacking buff. Stacks cooldown reduction instead of damage (configurable).
-* **Breaching Fin**: Lesser initial nerf, stacking buff. Reduced airborne re-launches from 2 to 1. Can now stack damage per launch and grounded launch cooldown reduction.
+* **Breaching Fin**: Lesser initial nerf, stacking buff. Reduced airborne re-launches from 2 to 1 (configurable). Can now stack damage per launch and grounded launch cooldown reduction (configurable).
 * **Chance Doll**: Nerf. Reduced initial improved reward chance (configurable). Increased additional chance per stack value but it now scales hyperbolically (configurable).
 * **Faraday Spur**: Great initial nerf, great stacking buff, additional tweaks. Dramatically reduced initial movement speed and jump height gains (configurable), as well as initial discharge damage (configurable). Movement speed and jump height gains now scale linearly per stack (configurable). Discharge damage doesn't increase per stack (configurable), but discharge radius does (configurable). Moved from the 'Damage' category to the 'Utility' category (configurable), which better matches this stacking behavior.
 * **Luminous Shot**: Great initial nerf, stacking buff. Dramatically reduced initial damage and max charges (configurable), but increased damage per stack (configurable). Cooldown reduction is half that of vanilla, but was made configurable and it may also be configured to stack.
@@ -170,7 +170,7 @@ I have wondered for quite a bit if perhaps the first stack feels somewhat underw
 | Cooldown Reduction per Stack     | Percent | `+0%`      | `+0%`   | Secondary skill cooldown reduction per stack (*configurable formula*). |
 | Cooldown Reduction Stacking Type | Choice  | Reciprocal | N/A     | Determines how "Cooldown Reduction per Stack" scales with each additional stack. |
 
-With default settings, Luminous Shot's initial maximum potential TOTAL damage of 3x140%=420% is about half as effective than vanilla's 5x175%=875%. At 3 stacks, the initial vanilla potential is almost reached. At 4 stacks, the vanilla initial potential it is surpassed. At ~15 stacks, it fully catches up to vanilla stacking and surpasses it.
+With default settings, Luminous Shot's initial maximum potential TOTAL damage of 3x140%=420% is about half as effective than vanilla's 5x175%=875%. At 3 stacks, the initial vanilla potential is almost reached. At 4 stacks, the vanilla initial potential is surpassed. At ~15 stacks, it fully catches up to vanilla stacking and surpasses it.
 
 If you so desire, you can make Secondary cooldown reduction stack so that it also eventually reaches and surpasses the vanilla value. I wouldn't really recommend it, though.
 
@@ -190,7 +190,7 @@ With default settings, Prayer Beads reach vanilla extra stat gains at 3 stacks a
 | Base Damage            | Percent | `35%`   | `45%`   | Initial virus damage duplication. |
 | Damage per Stack       | Percent | `+1%`   | `+0%`   | Virus damage duplication per stack (*linear*). |
 
-The initial virus damage duplication needed a small nerf for a long time. I also went aheand and reduced the maximum spread by 1 on the first stack.
+The initial virus damage duplication needed a small nerf for a long time. I also went ahead and reduced the maximum spread by 1 on the first stack.
 
 With default settings, you can actually stack the damage duplication, but need TEN STACKS of the thing to reach the vanilla value. It isn't really a small effect, though. Every 1% is impactful and the default spread per stack of 2 also contributes to the total damage. In fact, I'd say you should consider lowering the damage per stack to +0% (disable stacking). Still, I personally like +1~5% per stack as it's a red item.
 
