@@ -14,15 +14,15 @@ namespace StackFix {
 	[BepInDependency(RiskOfOptionsCompat.GUID, BepInDependency.DependencyFlags.SoftDependency)]
 	[BepInDependency(LookingGlassCompat.GUID, BepInDependency.DependencyFlags.SoftDependency)]
 	[BepInDependency(ItemQualitiesCompat.GUID, BepInDependency.DependencyFlags.SoftDependency)]
-	public sealed class Plugin: BaseUnityPlugin {
+	public sealed class StackFixPlugin: BaseUnityPlugin {
 		internal static ConfigEntry<bool> Enabled;
 		internal static ConfigEntry<bool> ShowStackingType;
 		internal static ConfigEntry<string> StackingFormat;
 		internal static ConfigEntry<ModSettings.Megu> Megumin;
 
-		private static Plugin instance;
+		private static StackFixPlugin instance;
 
-		public static Plugin Instance => instance;
+		public static StackFixPlugin Instance => instance;
 
 		public void Awake() {
 			SingletonHelper.Assign(ref instance, this);

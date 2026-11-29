@@ -13,22 +13,22 @@ namespace StackFix.Settings {
 		internal static void Initialize() {
 			DescriptionModifiers.Register(description => descModifierRegex.Replace(description, ""));
 
-			Plugin instance = Plugin.Instance;
+			StackFixPlugin instance = StackFixPlugin.Instance;
 
-			Plugin.Enabled          = ModSettings.Enabled.RegisterFor(instance);
-			Plugin.ShowStackingType = ModSettings.ShowStackingType.RegisterFor(instance);
-			Plugin.StackingFormat   = ModSettings.StackingFormat.RegisterFor(instance);
+			StackFixPlugin.Enabled          = ModSettings.Enabled.RegisterFor(instance);
+			StackFixPlugin.ShowStackingType = ModSettings.ShowStackingType.RegisterFor(instance);
+			StackFixPlugin.StackingFormat   = ModSettings.StackingFormat.RegisterFor(instance);
 
 			foreach(IItemFix itemFix in ItemFixManager.ItemFixes)
 				itemFix.RegisterSettings(instance);
 
-			Plugin.Megumin = ModSettings.Megumin.RegisterFor(instance);
+			StackFixPlugin.Megumin = ModSettings.Megumin.RegisterFor(instance);
 
-			Plugin.Enabled.SettingChanged += Enabled_SettingChanged;
+			StackFixPlugin.Enabled.SettingChanged += Enabled_SettingChanged;
 		}
 
 		internal static void Cleanup() {
-			Plugin.Enabled.SettingChanged -= Enabled_SettingChanged;
+			StackFixPlugin.Enabled.SettingChanged -= Enabled_SettingChanged;
 
 			DescriptionModifiers.Clear();
 		}

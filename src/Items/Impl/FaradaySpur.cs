@@ -191,7 +191,7 @@ namespace StackFix.Items.Impl {
 			IL.RoR2.Items.JumpDamageStrikeBodyBehavior.DischargeEffects += this.JumpDamageStrikeBodyBehavior_DischargeEffects;
 			IL.RoR2.Items.JumpDamageStrikeBodyBehavior.GetRadius += this.JumpDamageStrikeBodyBehavior_GetRadius;
 
-			Plugin.Enabled.SettingChanged += this.OnBaseDistanceChanged;
+			StackFixPlugin.Enabled.SettingChanged += this.OnBaseDistanceChanged;
 			this.FixEnabled.SettingChanged += this.OnBaseDistanceChanged;
 			this.distanceBase.SettingChanged += this.OnBaseDistanceChanged;
 
@@ -203,7 +203,7 @@ namespace StackFix.Items.Impl {
 
 			this.distanceBase.SettingChanged -= this.OnBaseDistanceChanged;
 			this.FixEnabled.SettingChanged -= this.OnBaseDistanceChanged;
-			Plugin.Enabled.SettingChanged -= this.OnBaseDistanceChanged;
+			StackFixPlugin.Enabled.SettingChanged -= this.OnBaseDistanceChanged;
 
 			IL.RoR2.Items.JumpDamageStrikeBodyBehavior.GetRadius -= this.JumpDamageStrikeBodyBehavior_GetRadius;
 			IL.RoR2.Items.JumpDamageStrikeBodyBehavior.DischargeEffects -= this.JumpDamageStrikeBodyBehavior_DischargeEffects;

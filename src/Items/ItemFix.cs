@@ -56,7 +56,7 @@ namespace StackFix.Items {
 
 		public ConfigEntry<bool> FixEnabled { get; protected set; }
 
-		public bool Enabled => Plugin.Enabled.Value && this.FixEnabled.Value;
+		public bool Enabled => StackFixPlugin.Enabled.Value && this.FixEnabled.Value;
 
 		public bool Initialized { get; private set; }
 
@@ -67,9 +67,9 @@ namespace StackFix.Items {
 				return;
 
 			Log.Debug($"Listening to general Plugin events from fix '{this.Name}'...");
-			Plugin.Enabled.SettingChanged          += this.ConfigEntry_SettingChanged;
-			Plugin.ShowStackingType.SettingChanged += this.ConfigEntry_SettingChanged;
-			Plugin.StackingFormat.SettingChanged   += this.ConfigEntry_SettingChanged;
+			StackFixPlugin.Enabled.SettingChanged          += this.ConfigEntry_SettingChanged;
+			StackFixPlugin.ShowStackingType.SettingChanged += this.ConfigEntry_SettingChanged;
+			StackFixPlugin.StackingFormat.SettingChanged   += this.ConfigEntry_SettingChanged;
 
 			Log.Debug($"Registering fix '{this.Name}' config entries...");
 			foreach(IConfigEntryChangeObserver configEntry in this.itemFixConfigEntries)
@@ -92,9 +92,9 @@ namespace StackFix.Items {
 			this.Initialized = false;
 
 			Log.Debug($"Unsubscribing fix '{this.Name}' from general Plugin events...");
-			Plugin.Enabled.SettingChanged          -= this.ConfigEntry_SettingChanged;
-			Plugin.ShowStackingType.SettingChanged -= this.ConfigEntry_SettingChanged;
-			Plugin.StackingFormat.SettingChanged   -= this.ConfigEntry_SettingChanged;
+			StackFixPlugin.Enabled.SettingChanged          -= this.ConfigEntry_SettingChanged;
+			StackFixPlugin.ShowStackingType.SettingChanged -= this.ConfigEntry_SettingChanged;
+			StackFixPlugin.StackingFormat.SettingChanged   -= this.ConfigEntry_SettingChanged;
 
 			Log.Debug($"Unregistering fix '{this.Name}' config entries...");
 			foreach(IConfigEntryChangeObserver configEntry in this.itemFixConfigEntries)

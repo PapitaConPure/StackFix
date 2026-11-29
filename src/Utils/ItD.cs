@@ -53,7 +53,7 @@ namespace StackFix.Utils {
 				return $" <style=cStack>({formattedValue} per stack)</style>";
 
 			string typeString = type.ToString();
-			string formattedStack = Plugin.StackingFormat.Value
+			string formattedStack = StackFixPlugin.StackingFormat.Value
 				.Replace("{N}",  formattedValue,         StringComparison.OrdinalIgnoreCase)
 				.Replace("{TL}", typeString.ToLower(),   StringComparison.OrdinalIgnoreCase)
 				.Replace("{TU}", typeString.ToUpper(),   StringComparison.OrdinalIgnoreCase)
@@ -63,7 +63,7 @@ namespace StackFix.Utils {
 		}
 
 		private static bool ShouldDisplayConfiguredType<TVanilla>(ItemStacking.Type type, TVanilla? vanillaType) where TVanilla: struct, Enum {
-			if(Plugin.ShowStackingType != null && !Plugin.ShowStackingType.Value)
+			if(StackFixPlugin.ShowStackingType != null && !StackFixPlugin.ShowStackingType.Value)
 				return false;
 
 			if(vanillaType is ItemStacking.Type itemStackingVanillaType)
