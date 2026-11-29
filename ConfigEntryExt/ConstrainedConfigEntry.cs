@@ -8,8 +8,9 @@ namespace ConfigEntryExt {
 		string name,
 		string description,
 		TValue defaultValue,
-		TConstraint constraint
-	): ConfigEntryExt<TValue>(section, name, description, defaultValue)
+		TConstraint constraint,
+		SectionKeyPair? previousName = null
+	): ConfigEntryExt<TValue>(section, name, description, defaultValue, previousName)
 		where TValue : IComparable
 		where TConstraint : IEntryConstraint<TValue> {
 		public TConstraint Constraint { get; } = constraint;
