@@ -174,7 +174,13 @@ namespace StackFix.Items {
 			this.extraFixes.Add(new(doFix, undoFix));
 		}
 
-		private void ConfigEntry_SettingChanged(object sender, EventArgs e) => this.UpdateApplied();
+		private void ConfigEntry_SettingChanged(object sender, EventArgs e) {
+			try {
+				this.UpdateApplied();
+			} catch(Exception ex) {
+				Log.Error($"Failed to update item fix '{this.Name}' after setting change: {ex}");
+			}
+		}
 
 		private void UpdateApplied() {
 			if(this.Enabled) {

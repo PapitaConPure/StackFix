@@ -2,6 +2,7 @@
 using StackFix.Utils;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace StackFix.Items {
 	internal static class ItemFixManager {
@@ -23,7 +24,7 @@ namespace StackFix.Items {
 			new SonorousWhispers(),
 		];
 
-		public static IReadOnlyList<IItemFix> ItemFixes = [.. itemFixes];
+		public static IReadOnlyList<IItemFix> ItemFixes { get; } = Array.AsReadOnly(itemFixes);
 
 		public static void TryInitializeItemFixes() {
 			foreach(IItemFix itemFix in itemFixes)
@@ -39,7 +40,7 @@ namespace StackFix.Items {
 		}
 
 		public static void TryCleanupItemFixes() {
-			foreach(IItemFix itemFix in itemFixes)
+			foreach(IItemFix itemFix in itemFixes.AsEnumerable().Reverse())
 				try {
 					itemFix.Cleanup();
 				} catch(MissingMethodException ex) {
