@@ -35,7 +35,7 @@ namespace StackFix.Items {
 					Log.Warning($"Item fix '{itemFix}' was skipped because of a missing IL method.");
 				} catch(Exception ex) {
 					Log.Error(ex);
-					Log.Warning($"Failed to initialize item fix '{itemFix}'.");
+					Log.Warning($"Failed to initialize item fix '{itemFix}' due to an unexpected error.");
 				}
 		}
 
@@ -43,12 +43,9 @@ namespace StackFix.Items {
 			foreach(IItemFix itemFix in itemFixes.AsEnumerable().Reverse())
 				try {
 					itemFix.Cleanup();
-				} catch(MissingMethodException ex) {
-					Log.Error(ex);
-					Log.Warning($"Item fix '{itemFix}' couldn't be unapplied because of a missing IL method. It is highly recommended to restart the game.");
 				} catch(Exception ex) {
 					Log.Error(ex);
-					Log.Warning($"Failed to unapply item fix '{itemFix}' due to an unexpected, unknown error. It is highly recommended to restart the game.");
+					Log.Warning($"Failed to unapply item fix '{itemFix}' due to an unexpected error. It is highly recommended to restart the game.");
 				}
 		}
 

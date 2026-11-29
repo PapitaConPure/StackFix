@@ -21,16 +21,28 @@ namespace StackFix.Items {
 				if(this.Applied)
 					return false;
 
-				doFix?.Invoke();
-				return this.Applied = true;
+				try {
+					doFix?.Invoke();
+					this.Applied = true;
+					return true;
+				} catch(Exception ex) {
+					Log.Error($"Failed to apply extra fix: {ex}");
+					return false;
+				}
 			}
 
 			public bool Unapply() {
 				if(!this.Applied)
 					return false;
 
-				undoFix?.Invoke();
-				return this.Applied = false;
+				try {
+					undoFix?.Invoke();
+					this.Applied = false;
+					return true;
+				} catch(Exception ex) {
+					Log.Error($"Failed to unapply extra fix: {ex}");
+					return false;
+				}
 			}
 		}
 
@@ -144,7 +156,7 @@ namespace StackFix.Items {
 			}
 
 			Log.Debug($"Unapplying fix '{this.Name}' extras...");
-			this.TryUnapplyExtras();
+			this.UnapplyExtras();
 
 			Log.Debug($"Unapplying fix '{this.Name}' description overlays...");
 			this.UnapplyDescriptionOverlays();
@@ -157,17 +169,23 @@ namespace StackFix.Items {
 		}
 
 		private void ApplyExtras() {
+			bool allApplied = true;
+
 			foreach(ExtraFix extraFix in this.extraFixes)
-				extraFix.Apply();
+				allApplied &= extraFix.Apply();
+
+			if(!allApplied)
+				Log.Warning("Some extra fixes were not applied.");
 		}
 
-		private void TryUnapplyExtras() {
+		private void UnapplyExtras() {
+			bool allUnapplied = true;
+
 			foreach(ExtraFix extraFix in this.extraFixes.AsEnumerable().Reverse())
-				try {
-					extraFix.Unapply();
-				} catch(Exception ex) {
-					Log.Error(ex);
-				}
+				allUnapplied &= extraFix.Unapply();
+
+			if(!allUnapplied)
+				Log.Warning("Some extra fixes were not unapplied.");
 		}
 
 		protected void AddExtraFix(Action doFix, Action undoFix = null) {
