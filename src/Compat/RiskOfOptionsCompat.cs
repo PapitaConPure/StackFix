@@ -151,6 +151,7 @@ namespace StackFix.Compat {
 
 		public record AddChoiceOptionConfig(bool RestartRequired = false);
 
+		[MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
 		public static void AddChoiceOption<TEnum>(ConfigEntryExt<TEnum> entry, AddChoiceOptionConfig config = null) where TEnum : struct, Enum {
 			if(HasOption(entry)) {
 				Log.Warning($"Entry '{entry.Section}::{entry.Name}' was already registered in Risk Of Options.");
