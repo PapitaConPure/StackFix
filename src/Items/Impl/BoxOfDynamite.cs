@@ -10,6 +10,7 @@ using StackFix.Exceptions;
 using StackFix.Settings;
 using StackFix.Utils;
 using System;
+using System.Collections.Generic;
 
 namespace StackFix.Items.Impl {
 	internal sealed class BoxOfDynamite: ItemFix {
@@ -26,8 +27,10 @@ namespace StackFix.Items.Impl {
 		private ConfigEntry<ModSettings.BoxOfDynamiteCooldownStacking> cooldownStackType;
 		private ConfigEntry<float> cooldownCap;
 
+		public override ItemDef ItemDef => DLC3Content.Items.DronesDropDynamite;
+
 		public override void RegisterSettings(BaseUnityPlugin plugin) {
-			this.fixEnabled        = this.RegisterSetting(plugin, ModSettings.BoxOfDynamiteFixEnabled);
+			this.FixEnabled        = this.RegisterSetting(plugin, ModSettings.BoxOfDynamiteFixEnabled);
 			this.damageBase        = this.RegisterSetting(plugin, ModSettings.BoxOfDynamiteDamageBase);
 			this.damageStack       = this.RegisterSetting(plugin, ModSettings.BoxOfDynamiteDamageStack);
 			this.cooldownBase      = this.RegisterSetting(plugin, ModSettings.BoxOfDynamiteCooldownBase);
@@ -46,17 +49,17 @@ namespace StackFix.Items.Impl {
 			RiskOfOptionsCompat.AddSliderOption(ModSettings.BoxOfDynamiteCooldownCap, new(Suffix: "s"));
 		}
 
-		public override void RegisterLookingGlassStats() {
-			float damageBase() => this.Enabled ? this.damageBase.Value * 0.01f : VANILLA_DAMAGE_BASE;
-			float damageStack() => this.Enabled ? this.damageStack.Value * 0.01f : VANILLA_DAMAGE_STACK;
+		protected override void RegisterLookingGlassStats() {
+			float damageBase() => this.damageBase.Value * 0.01f;
+			float damageStack() => this.damageStack.Value * 0.01f;
 
-			float cooldownBase() => this.Enabled ? this.cooldownBase.Value : VANILLA_COOLDOWN_BASE;
-			float cooldownCap() => this.Enabled ? this.cooldownCap.Value : 0f;
-			float cooldownStack() => this.Enabled ? this.cooldownStack.Value * 0.01f : 0f;
+			float cooldownBase() => this.cooldownBase.Value;
+			float cooldownCap() => this.cooldownCap.Value;
+			float cooldownStack() => this.cooldownStack.Value * 0.01f;
 			ModSettings.BoxOfDynamiteCooldownStacking cooldownStackType()
-				=> this.Enabled ? this.cooldownStackType.Value : ModSettings.BoxOfDynamiteCooldownStacking.Linear;
+				=> this.cooldownStackType.Value;
 
-			LookingGlassCompat.AddItem(DLC3Content.Items.DronesDropDynamite, [
+			LookingGlassCompat.AddItem(this.ItemDef, [
 				new("Damage",
 					LookingGlassCompat.StatType.Damage,
 					LookingGlassCompat.StatUnits.Percentage,
@@ -79,7 +82,7 @@ namespace StackFix.Items.Impl {
 			]);
 		}
 
-		protected override void ApplyDescription() {
+		protected override List<LanguageAPI.LanguageOverlay> GetDescriptionOverlays() {
 			bool enabled = this.Enabled;
 			float damageBase                    = enabled ? this.damageBase.Value : VANILLA_DAMAGE_BASE_PERCENT;
 			float damageStack                   = enabled ? this.damageStack.Value : VANILLA_DAMAGE_STACK_PERCENT;
@@ -92,14 +95,20 @@ namespace StackFix.Items.Impl {
 				$"{ItD.Damage($"{damageBase}% damage{ItD.Stack(damageStack, "+{0:0.#}%")}")}, stunning enemies. " +
 				$"Recharges after {ItD.Utility(cooldownBase)} seconds{ItD.Stack(cooldownStack, cooldownStackType, "{0:-0.##;-0.##}%")}.";
 
-			LanguageAPI.AddOverlay("ITEM_DRONESDROPDYNAMITE_DESC", description);
+			LanguageAPI.LanguageOverlay baseDescriptionOverlay = LanguageAPI.AddOverlay(this.ItemDef.descriptionToken, description);
 
 			if(ItemQualitiesCompat.Installed)
-				ItemQualitiesCompat.ApplyQualityDescriptions("DRONESDROPDYNAMITE", description);
+				return [baseDescriptionOverlay, .. ItemQualitiesCompat.ApplyQualityDescriptionOverlays(this.ItemDef, description)];
+
+			return [baseDescriptionOverlay];
 		}
 
 		protected override void ApplyHooks() {
 			IL.RoR2.Items.DroneDynamiteBehaviour.FixedUpdate += this.DroneDynamiteBehaviour_FixedUpdate;
+		}
+
+		protected override void UnapplyHooks() {
+			IL.RoR2.Items.DroneDynamiteBehaviour.FixedUpdate -= this.DroneDynamiteBehaviour_FixedUpdate;
 		}
 
 		private void DroneDynamiteBehaviour_FixedUpdate(ILContext il) {

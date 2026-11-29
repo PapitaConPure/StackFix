@@ -10,11 +10,12 @@ using StackFix.Exceptions;
 using StackFix.Settings;
 using StackFix.Utils;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 
 namespace StackFix.Items.Impl {
-	internal sealed class PrayerBeads: ItemFix, IDisposable {
+	internal sealed class PrayerBeads: ItemFix {
 		private const float VANILLA_STATS_BASE = 0.2f;
 		private const float VANILLA_STATS_STACK = 0.05f;
 		private const float VANILLA_STATS_BASE_PERCENT = VANILLA_STATS_BASE * 100f;
@@ -26,8 +27,10 @@ namespace StackFix.Items.Impl {
 		private const string THAT_FUCKING_METHOD_I_HATE = "<RecalculateStats>g__CalculateAppliedBeadStats";
 		private ILHook calculateAppliedBeadStatsHook;
 
+		public override ItemDef ItemDef => DLC2Content.Items.ExtraStatsOnLevelUp;
+
 		public override void RegisterSettings(BaseUnityPlugin plugin) {
-			this.fixEnabled = this.RegisterSetting(plugin, ModSettings.PrayerBeadsFixEnabled);
+			this.FixEnabled = this.RegisterSetting(plugin, ModSettings.PrayerBeadsFixEnabled);
 			this.statsBase  = this.RegisterSetting(plugin, ModSettings.PrayerBeadsStatsBase);
 			this.statsStack = this.RegisterSetting(plugin, ModSettings.PrayerBeadsStatsStack);
 		}
@@ -38,11 +41,11 @@ namespace StackFix.Items.Impl {
 			RiskOfOptionsCompat.AddSliderOption(ModSettings.PrayerBeadsStatsStack, new(Prefix: "+", Suffix: "%"));
 		}
 
-		public override void RegisterLookingGlassStats() {
-			float statsBasePercent() => this.Enabled ? this.statsBase.Value * 0.01f : VANILLA_STATS_BASE;
-			float statsStackPercent() => this.Enabled ? this.statsStack.Value * 0.01f : VANILLA_STATS_STACK;
+		protected override void RegisterLookingGlassStats() {
+			float statsBasePercent() => this.statsBase.Value * 0.01f;
+			float statsStackPercent() => this.statsStack.Value * 0.01f;
 
-			LookingGlassCompat.AddItem(DLC2Content.Items.ExtraStatsOnLevelUp, [
+			LookingGlassCompat.AddItem(this.ItemDef, [
 				new("Stored Stats",
 					LookingGlassCompat.StatType.Utility,
 					LookingGlassCompat.StatUnits.Percentage,
@@ -50,25 +53,32 @@ namespace StackFix.Items.Impl {
 			]);
 		}
 
-		protected override void ApplyDescription() {
-			bool enabled = this.Enabled;
-			float statsBasePercent           = enabled ? this.statsBase.Value : VANILLA_STATS_BASE_PERCENT;
-			float statsStackPercent          = enabled ? this.statsStack.Value : VANILLA_STATS_STACK_PERCENT;
+		protected override List<LanguageAPI.LanguageOverlay> GetDescriptionOverlays() {
+			float statsBasePercent  = this.statsBase.Value;
+			float statsStackPercent = this.statsStack.Value;
 
-			LanguageAPI.AddOverlay("ITEM_EXTRASTATSONLEVELUP_DESC",
+			LanguageAPI.LanguageOverlay baseDescriptionOverlay = LanguageAPI.AddOverlay(this.ItemDef.descriptionToken,
 				$"Grows by gaining experience, storing {ItD.Utility($"{statsBasePercent}%")}{ItD.Stack(statsStackPercent, "+{0:0.##}%")} " +
 				$"bonus stats ({ItD.Healing("health")}, {ItD.Healing("regeneration")}, and {ItD.Damage("damage")}). " +
 				$"On removal, gain all stored stats.");
 
-			if(ItemQualitiesCompat.Installed)
-				ItemQualitiesCompat.ApplyQualityDescriptions("EXTRASTATSONLEVELUP", [
+			if(ItemQualitiesCompat.Installed) {
+				List<LanguageAPI.LanguageOverlay> qualityOverlays = ItemQualitiesCompat.ApplyQualityDescriptionOverlays(this.ItemDef, [
 					new($"{ItD.Utility("20%")} {ItD.Stack("(+5% per stack)")}",
 						$"{ItD.Utility($"{statsBasePercent}%")}{ItD.Stack(statsStackPercent, "+{0:0.##}%")}")
 				]);
+				return [baseDescriptionOverlay, .. qualityOverlays];
+			}
+
+			return [baseDescriptionOverlay];
 		}
 
 		protected override void ApplyHooks() {
 			this.InstallCalculateAppliedBeadStatsHook();
+		}
+
+		protected override void UnapplyHooks() {
+			this.UninstallCalculateAppliedBeadStatsHook();
 		}
 
 		private void InstallCalculateAppliedBeadStatsHook() {
@@ -79,6 +89,11 @@ namespace StackFix.Items.Impl {
 				?? throw new MissingMethodException(typeof(CharacterBody).FullName, THAT_FUCKING_METHOD_I_HATE);
 
 			this.calculateAppliedBeadStatsHook = new ILHook(method, this.CharacterBody_RecalculateStats_CalculateAppliedBeadStats);
+		}
+
+		private void UninstallCalculateAppliedBeadStatsHook() {
+			this.calculateAppliedBeadStatsHook?.Dispose();
+			this.calculateAppliedBeadStatsHook = null;
 		}
 
 		private void CharacterBody_RecalculateStats_CalculateAppliedBeadStats(ILContext il) {
@@ -110,11 +125,6 @@ namespace StackFix.Items.Impl {
 				return stackStats;
 
 			return this.statsStack.Value * 0.01f;
-		}
-
-		public void Dispose() {
-			this.calculateAppliedBeadStatsHook?.Dispose();
-			this.calculateAppliedBeadStatsHook = null;
 		}
 	}
 }

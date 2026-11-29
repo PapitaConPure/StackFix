@@ -9,6 +9,7 @@ using StackFix.Exceptions;
 using StackFix.Settings;
 using StackFix.Utils;
 using System;
+using System.Collections.Generic;
 
 namespace StackFix.Items.Impl {
 	internal sealed class LuminousShot: ItemFix {
@@ -29,8 +30,10 @@ namespace StackFix.Items.Impl {
 		private ConfigEntry<float> cooldownReductionStack;
 		private ConfigEntry<ModSettings.LuminousShotCooldownReductionStacking> cooldownReductionStackType;
 
+		public override ItemDef ItemDef => DLC2Content.Items.IncreasePrimaryDamage;
+
 		public override void RegisterSettings(BaseUnityPlugin plugin) {
-			this.fixEnabled                 = this.RegisterSetting(plugin, ModSettings.LuminousShotFixEnabled);
+			this.FixEnabled                 = this.RegisterSetting(plugin, ModSettings.LuminousShotFixEnabled);
 			this.chargesMaxBase             = this.RegisterSetting(plugin, ModSettings.LuminousShotChargesMaxBase);
 			this.chargesMaxStack            = this.RegisterSetting(plugin, ModSettings.LuminousShotChargesMaxStack);
 			this.damageBase                 = this.RegisterSetting(plugin, ModSettings.LuminousShotDamageBase);
@@ -51,19 +54,19 @@ namespace StackFix.Items.Impl {
 			RiskOfOptionsCompat.AddChoiceOption(ModSettings.LuminousShotCooldownReductionStackType);
 		}
 
-		public override void RegisterLookingGlassStats() {
-			int chargesMaxBase() => this.Enabled ? this.chargesMaxBase.Value : VANILLA_CHARGES_MAX_BASE;
-			int chargesMaxStack() => this.Enabled ? this.chargesMaxStack.Value : VANILLA_CHARGES_MAX_STACK;
+		protected override void RegisterLookingGlassStats() {
+			int chargesMaxBase() => this.chargesMaxBase.Value;
+			int chargesMaxStack() => this.chargesMaxStack.Value;
 
-			float damageBase() => this.Enabled ? this.damageBase.Value * 0.01f : VANILLA_DAMAGE_BASE;
-			float damageStack() => this.Enabled ? this.damageStack.Value * 0.01f : VANILLA_DAMAGE_STACK;
+			float damageBase() => this.damageBase.Value * 0.01f;
+			float damageStack() => this.damageStack.Value * 0.01f;
 
-			float cooldownBase() => this.Enabled ? this.cooldownReductionBase.Value * 0.01f : VANILLA_COOLDOWN_REDUCTION_BASE;
-			float cooldownStack() => this.Enabled ? this.cooldownReductionStack.Value * 0.01f : 0f;
+			float cooldownBase() => this.cooldownReductionBase.Value * 0.01f;
+			float cooldownStack() => this.cooldownReductionStack.Value * 0.01f;
 			ModSettings.LuminousShotCooldownReductionStacking cooldownStackType()
-				=> this.Enabled ? this.cooldownReductionStackType.Value : ModSettings.LuminousShotCooldownReductionStacking.Linear;
+				=> this.cooldownReductionStackType.Value;
 
-			LookingGlassCompat.AddItem(DLC2Content.Items.IncreasePrimaryDamage, [
+			LookingGlassCompat.AddItem(this.ItemDef, [
 				new("Max Charges",
 					LookingGlassCompat.StatType.Damage,
 					LookingGlassCompat.StatUnits.Number,
@@ -94,15 +97,14 @@ namespace StackFix.Items.Impl {
 			]);
 		}
 
-		protected override void ApplyDescription() {
-			bool enabled = this.Enabled;
-			int chargesMaxBase                  = enabled ? this.chargesMaxBase.Value : VANILLA_CHARGES_MAX_BASE;
-			int chargesMaxStack                 = enabled ? this.chargesMaxStack.Value : VANILLA_CHARGES_MAX_STACK;
-			float damageBasePercent             = enabled ? this.damageBase.Value : VANILLA_DAMAGE_BASE_PERCENT;
-			float damageStackPercent            = enabled ? this.damageStack.Value : VANILLA_DAMAGE_STACK_PERCENT;
-			float cooldownBasePercent           = enabled ? this.cooldownReductionBase.Value : VANILLA_COOLDOWN_REDUCTION_BASE_PERCENT;
-			float cooldownStackPercent          = enabled ? this.cooldownReductionStack.Value : 0f;
-			ItemStacking.Type cooldownStackType = enabled ? ItemStacking.FromEnum(this.cooldownReductionStackType.Value) : ItemStacking.Type.Linear;
+		protected override List<LanguageAPI.LanguageOverlay> GetDescriptionOverlays() {
+			int chargesMaxBase                  = this.chargesMaxBase.Value;
+			int chargesMaxStack                 = this.chargesMaxStack.Value;
+			float damageBasePercent             = this.damageBase.Value;
+			float damageStackPercent            = this.damageStack.Value;
+			float cooldownBasePercent           = this.cooldownReductionBase.Value;
+			float cooldownStackPercent          = this.cooldownReductionStack.Value;
+			ItemStacking.Type cooldownStackType = ItemStacking.FromEnum(this.cooldownReductionStackType.Value);
 
 			string description =
 				$"Activating {ItD.Utility("Secondary skill")} stores up to {ItD.Utility($"{chargesMaxBase} charges")}{ItD.Stack(chargesMaxStack)}. " +
@@ -110,16 +112,24 @@ namespace StackFix.Items.Impl {
 				$"{ItD.Damage($"{damageBasePercent}% TOTAL damage")}{ItD.Stack(damageStackPercent, "+{0:0.##}%")} each. " +
 				$"{ItD.Utility($"Reduces Secondary skill cooldown by {cooldownBasePercent}%")}{ItD.Stack(cooldownStackPercent, cooldownStackType, "+{0:0.##;0.##}%")}.";
 
-			LanguageAPI.AddOverlay("ITEM_INCREASEPRIMARYDAMAGE_DESC", description);
+			LanguageAPI.LanguageOverlay baseDescriptionOverlay = LanguageAPI.AddOverlay(this.ItemDef.descriptionToken, description);
 
 			if(ItemQualitiesCompat.Installed)
-				ItemQualitiesCompat.ApplyQualityDescriptions("INCREASEPRIMARYDAMAGE", description);
+				return [baseDescriptionOverlay, .. ItemQualitiesCompat.ApplyQualityDescriptionOverlays(this.ItemDef, description)];
+
+			return [baseDescriptionOverlay];
 		}
 
 		protected override void ApplyHooks() {
 			IL.RoR2.CharacterBody.AddIncreasePrimaryDamageStack += this.CharacterBody_AddIncreasePrimaryDamageStack;
 			IL.RoR2.GlobalEventManager.ProcessHitEnemy += this.GlobalEventManager_ProcessHitEnemy;
 			IL.RoR2.CharacterBody.RecalculateStats += this.CharacterBody_RecalculateStats;
+		}
+
+		protected override void UnapplyHooks() {
+			IL.RoR2.CharacterBody.RecalculateStats -= this.CharacterBody_RecalculateStats;
+			IL.RoR2.GlobalEventManager.ProcessHitEnemy -= this.GlobalEventManager_ProcessHitEnemy;
+			IL.RoR2.CharacterBody.AddIncreasePrimaryDamageStack -= this.CharacterBody_AddIncreasePrimaryDamageStack;
 		}
 
 		private void CharacterBody_AddIncreasePrimaryDamageStack(ILContext il) {

@@ -9,6 +9,7 @@ using StackFix.Exceptions;
 using StackFix.Settings;
 using StackFix.Utils;
 using System;
+using System.Collections.Generic;
 using System.Text.RegularExpressions;
 
 namespace StackFix.Items.Impl {
@@ -28,8 +29,10 @@ namespace StackFix.Items.Impl {
 		private ConfigEntry<ModSettings.BreachingFinCooldownStacking> cooldownStackType;
 		private ConfigEntry<float> cooldownCap;
 
+		public override ItemDef ItemDef => DLC2Content.Items.KnockBackHitEnemies;
+
 		public override void RegisterSettings(BaseUnityPlugin plugin) {
-			this.fixEnabled        = this.RegisterSetting(plugin, ModSettings.BreachingFinFixEnabled);
+			this.FixEnabled        = this.RegisterSetting(plugin, ModSettings.BreachingFinFixEnabled);
 			this.airLaunchesBase   = this.RegisterSetting(plugin, ModSettings.BreachingFinAirLaunchesBase);
 			this.airLaunchesStack  = this.RegisterSetting(plugin, ModSettings.BreachingFinAirLaunchesStack);
 			this.damageBase        = this.RegisterSetting(plugin, ModSettings.BreachingFinDamageBase);
@@ -52,20 +55,20 @@ namespace StackFix.Items.Impl {
 			RiskOfOptionsCompat.AddSliderOption(ModSettings.BreachingFinCooldownCap, new(Suffix: "s"));
 		}
 
-		public override void RegisterLookingGlassStats() {
-			int airLaunchesBase() => this.Enabled ? this.airLaunchesBase.Value : VANILLA_AIRBORNE_LAUNCHES_BASE;
-			int airLaunchesStack() => this.Enabled ? this.airLaunchesStack.Value : VANILLA_AIRBORNE_LAUNCHES_STACK;
+		protected override void RegisterLookingGlassStats() {
+			int airLaunchesBase() => this.airLaunchesBase.Value;
+			int airLaunchesStack() => this.airLaunchesStack.Value;
 
-			float damageBase() => this.Enabled ? this.damageBase.Value * 0.01f : VANILLA_DAMAGE_BASE;
-			float damageStack() => this.Enabled ? this.damageStack.Value * 0.01f : 0f;
+			float damageBase() => this.damageBase.Value * 0.01f;
+			float damageStack() => this.damageStack.Value * 0.01f;
 
-			float cooldownBase() => this.Enabled ? this.cooldownBase.Value : VANILLA_COOLDOWN_BASE;
-			float cooldownCap() => this.Enabled ? this.cooldownCap.Value : 0f;
-			float cooldownStack() => this.Enabled ? this.cooldownStack.Value * 0.01f : 0f;
+			float cooldownBase() => this.cooldownBase.Value;
+			float cooldownCap() => this.cooldownCap.Value;
+			float cooldownStack() => this.cooldownStack.Value * 0.01f;
 			ModSettings.BreachingFinCooldownStacking cooldownStackType()
-				=> this.Enabled ? this.cooldownStackType.Value : ModSettings.BreachingFinCooldownStacking.Linear;
+				=> this.cooldownStackType.Value;
 
-			LookingGlassCompat.AddItem(DLC2Content.Items.KnockBackHitEnemies, [
+			LookingGlassCompat.AddItem(this.ItemDef, [
 				new("Airborne Launches",
 					LookingGlassCompat.StatType.Utility,
 					LookingGlassCompat.StatUnits.Number,
@@ -92,24 +95,23 @@ namespace StackFix.Items.Impl {
 			]);
 		}
 
-		protected override void ApplyDescription() {
-			bool enabled = this.Enabled;
-			int airLaunchesBase                 = enabled ? this.airLaunchesBase.Value : VANILLA_AIRBORNE_LAUNCHES_BASE;
-			int airLaunchesStack                = enabled ? this.airLaunchesStack.Value : VANILLA_AIRBORNE_LAUNCHES_STACK;
-			float damageBase                    = enabled ? this.damageBase.Value : VANILLA_DAMAGE_BASE_PERCENT;
-			float damageStack                   = enabled ? this.damageStack.Value : 0f;
-			float cooldownBase                  = enabled ? this.cooldownBase.Value : VANILLA_DAMAGE_BASE_PERCENT;
-			float cooldownStack                 = enabled ? this.cooldownStack.Value : 0f;
-			ItemStacking.Type cooldownStackType = enabled ? ItemStacking.FromEnum(this.cooldownStackType.Value) : ItemStacking.Type.Linear;
+		protected override List<LanguageAPI.LanguageOverlay> GetDescriptionOverlays() {
+			int airLaunchesBase                 = this.airLaunchesBase.Value;
+			int airLaunchesStack                = this.airLaunchesStack.Value;
+			float damageBase                    = this.damageBase.Value;
+			float damageStack                   = this.damageStack.Value;
+			float cooldownBase                  = this.cooldownBase.Value;
+			float cooldownStack                 = this.cooldownStack.Value;
+			ItemStacking.Type cooldownStackType = ItemStacking.FromEnum(this.cooldownStackType.Value);
 
-			LanguageAPI.AddOverlay("ITEM_KNOCKBACKHITENEMIES_DESC",
+			LanguageAPI.LanguageOverlay baseDescriptionOverlay = LanguageAPI.AddOverlay(this.ItemDef.descriptionToken,
 				$"Grounded enemies hit with any {ItD.Utility("skill")} are {ItD.Utility("launched")} and {ItD.Utility("stunned")}. " +
 				$"Enemies hit while airborne are {ItD.Utility("launched")} again up to {ItD.Utility($"{airLaunchesBase} times")}" +
 				$"{ItD.Stack(airLaunchesStack)}. Launched enemies take increased damage by {ItD.Damage($"{damageBase}%")}{ItD.Stack(damageStack)} " +
 				$"from all sources per launch. Recharges after {ItD.Utility($"{cooldownBase}s")}{ItD.Stack(cooldownStack, cooldownStackType, "{0:-0.##;-0.##}%")}.");
 
-			if(ItemQualitiesCompat.Installed)
-				ItemQualitiesCompat.ApplyQualityDescriptions("KNOCKBACKHITENEMIES", [
+			if(ItemQualitiesCompat.Installed) {
+				List<LanguageAPI.LanguageOverlay> qualityOverlays = ItemQualitiesCompat.ApplyQualityDescriptionOverlays(this.ItemDef, [
 					new($"{ItD.Utility("2 times")} {ItD.Stack("(+1 per stack)")}",
 						"{0}{1}",
 						ItD.Utility($"{ItD.V(airLaunchesBase)} times"),
@@ -123,12 +125,22 @@ namespace StackFix.Items.Impl {
 						ItD.V(cooldownBase),
 						ItD.Stack(cooldownStack, cooldownStackType, "{0:-0.##;-0.##}%")),
 				]);
+				return [baseDescriptionOverlay, .. qualityOverlays];
+			}
+
+			return [baseDescriptionOverlay];
 		}
 
 		protected override void ApplyHooks() {
 			IL.RoR2.HealthComponent.TakeDamageProcess += this.HealthComponent_TakeDamageProcess;
 			IL.RoR2.KnockbackFinUtil.ModifyDamageInfo += this.KnockbackFinUtil_ModifyDamageInfo;
 			IL.RoR2.KnockbackFinUtil.GetCooldown += this.KnockbackFinUtil_GetCooldown;
+		}
+
+		protected override void UnapplyHooks() {
+			IL.RoR2.KnockbackFinUtil.GetCooldown -= this.KnockbackFinUtil_GetCooldown;
+			IL.RoR2.KnockbackFinUtil.ModifyDamageInfo -= this.KnockbackFinUtil_ModifyDamageInfo;
+			IL.RoR2.HealthComponent.TakeDamageProcess -= this.HealthComponent_TakeDamageProcess;
 		}
 
 		private void HealthComponent_TakeDamageProcess(ILContext il) {

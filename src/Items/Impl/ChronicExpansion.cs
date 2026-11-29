@@ -8,6 +8,7 @@ using StackFix.Compat;
 using StackFix.Exceptions;
 using StackFix.Settings;
 using StackFix.Utils;
+using System.Collections.Generic;
 
 namespace StackFix.Items.Impl {
 	internal sealed class ChronicExpansion: ItemFix {
@@ -22,8 +23,10 @@ namespace StackFix.Items.Impl {
 		private ConfigEntry<int> comboMaxBase;
 		private ConfigEntry<int> comboMaxStack;
 
+		public override ItemDef ItemDef => DLC2Content.Items.IncreaseDamageOnMultiKill;
+
 		public override void RegisterSettings(BaseUnityPlugin plugin) {
-			this.fixEnabled  = this.RegisterSetting(plugin, ModSettings.ChronicExpansionFixEnabled);
+			this.FixEnabled  = this.RegisterSetting(plugin, ModSettings.ChronicExpansionFixEnabled);
 			this.damageBase  = this.RegisterSetting(plugin, ModSettings.ChronicExpansionDamageBase);
 			this.damageStack = this.RegisterSetting(plugin, ModSettings.ChronicExpansionDamageStack);
 			this.comboMaxBase  = this.RegisterSetting(plugin, ModSettings.ChronicExpansionComboMaxBase);
@@ -38,14 +41,14 @@ namespace StackFix.Items.Impl {
 			RiskOfOptionsCompat.AddSliderOption(ModSettings.ChronicExpansionComboMaxStack, new(Prefix: "+"));
 		}
 
-		public override void RegisterLookingGlassStats() {
-			float damageBase() => this.Enabled ? this.damageBase.Value * 0.01f : VANILLA_DAMAGE_BASE;
-			float damageStack() => this.Enabled ? this.damageStack.Value * 0.01f : VANILLA_DAMAGE_STACK;
+		protected override void RegisterLookingGlassStats() {
+			float damageBase() => this.damageBase.Value * 0.01f;
+			float damageStack() => this.damageStack.Value * 0.01f;
 
-			int comboMaxBase() => this.Enabled ? this.comboMaxBase.Value : VANILLA_COMBO_MAX_BASE;
-			int comboMaxStack() => this.Enabled ? this.comboMaxStack.Value : VANILLA_COMBO_MAX_STACK;
+			int comboMaxBase() => this.comboMaxBase.Value;
+			int comboMaxStack() => this.comboMaxStack.Value;
 
-			LookingGlassCompat.AddItem(DLC2Content.Items.IncreaseDamageOnMultiKill, [
+			LookingGlassCompat.AddItem(this.ItemDef, [
 				new("Damage per Kill",
 					LookingGlassCompat.StatType.Damage,
 					LookingGlassCompat.StatUnits.Percentage,
@@ -62,31 +65,39 @@ namespace StackFix.Items.Impl {
 			]);
 		}
 
-		protected override void ApplyDescription() {
-			bool enabled = this.Enabled;
-			float damageBasePercent  = enabled ? this.damageBase.Value : VANILLA_DAMAGE_BASE * 100f;
-			float damageStackPercent = enabled ? this.damageStack.Value : VANILLA_DAMAGE_STACK * 100f;
-			int comboMaxBase         = enabled ? this.comboMaxBase.Value : VANILLA_COMBO_MAX_BASE;
-			int comboMaxStack        = enabled ? this.comboMaxStack.Value : VANILLA_COMBO_MAX_STACK;
+		protected override List<LanguageAPI.LanguageOverlay> GetDescriptionOverlays() {
+			float damageBasePercent  = this.damageBase.Value;
+			float damageStackPercent = this.damageStack.Value;
+			int comboMaxBase         = this.comboMaxBase.Value;
+			int comboMaxStack        = this.comboMaxStack.Value;
 			float durationBase       = VANILLA_DURATION_BASE;
 
-			LanguageAPI.AddOverlay("ITEM_INCREASEDAMAGEONMULTIKILL_DESC",
+			LanguageAPI.LanguageOverlay baseDescriptionOverlay = LanguageAPI.AddOverlay(this.ItemDef.descriptionToken,
 				$"Killing an enemy increases your damage by {ItD.Damage($"{ItD.V(damageBasePercent)}%")}" +
 				$"{ItD.Stack(damageStackPercent, "+{0:0.##}%")}, up to {ItD.Utility(comboMaxBase)}{ItD.Stack(comboMaxStack)}, " +
 				$"for {ItD.Utility($"{ItD.V(durationBase)}s")}. Dealing damage refreshes the timer.");
 
-			if(ItemQualitiesCompat.Installed)
-				ItemQualitiesCompat.ApplyQualityDescriptions("INCREASEDAMAGEONMULTIKILL", [
+			if(ItemQualitiesCompat.Installed) {
+				List<LanguageAPI.LanguageOverlay> qualityOverlays = ItemQualitiesCompat.ApplyQualityDescriptionOverlays(this.ItemDef, [
 					new($"{ItD.Damage("3.5%")} {ItD.Stack("(+1% per stack)")}",
 						$"{ItD.Damage($"{ItD.V(damageBasePercent)}%")}{ItD.Stack(damageStackPercent, "+{0:0.##}%")}"),
 					new($"{ItD.Utility(10)} {ItD.Stack("(+5 per stack)")}",
 						$"{ItD.Utility(comboMaxBase)}{ItD.Stack(comboMaxStack)}"),
 				]);
+				return [baseDescriptionOverlay, .. qualityOverlays];
+			}
+
+			return [baseDescriptionOverlay];
 		}
 
 		protected override void ApplyHooks() {
 			IL.RoR2.CharacterBody.GetIncreasedDamageFromMultiKillBuffsForCharacter += this.CharacterBody_GetIncreasedDamageFromMultiKillBuffsForCharacter;
 			IL.RoR2.CharacterBody.GetMaxIncreasedDamageMultiKillBuffsForCharacter += this.CharacterBody_GetMaxIncreasedDamageMultiKillBuffsForCharacter;
+		}
+
+		protected override void UnapplyHooks() {
+			IL.RoR2.CharacterBody.GetMaxIncreasedDamageMultiKillBuffsForCharacter -= this.CharacterBody_GetMaxIncreasedDamageMultiKillBuffsForCharacter;
+			IL.RoR2.CharacterBody.GetIncreasedDamageFromMultiKillBuffsForCharacter -= this.CharacterBody_GetIncreasedDamageFromMultiKillBuffsForCharacter;
 		}
 
 		private void CharacterBody_GetIncreasedDamageFromMultiKillBuffsForCharacter(ILContext il) {

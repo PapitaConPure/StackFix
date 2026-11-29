@@ -8,6 +8,7 @@ using StackFix.Compat;
 using StackFix.Exceptions;
 using StackFix.Settings;
 using StackFix.Utils;
+using System.Collections.Generic;
 
 namespace StackFix.Items.Impl {
 	internal sealed class ChanceDoll: ItemFix {
@@ -22,8 +23,10 @@ namespace StackFix.Items.Impl {
 		private ConfigEntry<float> chanceStack;
 		private ConfigEntry<ModSettings.ChanceDollChanceStacking> chanceStackType;
 
+		public override ItemDef ItemDef => DLC2Content.Items.ExtraShrineItem;
+
 		public override void RegisterSettings(BaseUnityPlugin plugin) {
-			this.fixEnabled      = this.RegisterSetting(plugin, ModSettings.ChanceDollFixEnabled);
+			this.FixEnabled      = this.RegisterSetting(plugin, ModSettings.ChanceDollFixEnabled);
 			this.chanceBase      = this.RegisterSetting(plugin, ModSettings.ChanceDollChanceBase);
 			this.chanceStack     = this.RegisterSetting(plugin, ModSettings.ChanceDollChanceStack);
 			this.chanceStackType = this.RegisterSetting(plugin, ModSettings.ChanceDollChanceStackType);
@@ -36,13 +39,13 @@ namespace StackFix.Items.Impl {
 			RiskOfOptionsCompat.AddChoiceOption(ModSettings.ChanceDollChanceStackType);
 		}
 
-		public override void RegisterLookingGlassStats() {
-			float chanceBase() => this.Enabled ? this.chanceBase.Value * 0.01f : VANILLA_CHANCE_BASE;
-			float chanceStack() => this.Enabled ? this.chanceStack.Value * 0.01f : VANILLA_CHANCE_STACK;
+		protected override void RegisterLookingGlassStats() {
+			float chanceBase() => this.chanceBase.Value * 0.01f;
+			float chanceStack() => this.chanceStack.Value * 0.01f;
 			ModSettings.ChanceDollChanceStacking chanceStackType()
-				=> this.Enabled ? this.chanceStackType.Value : VANILLA_CHANCE_STACK_TYPE;
+				=> this.chanceStackType.Value;
 
-			LookingGlassCompat.AddProcChanceItem(DLC2Content.Items.ExtraShrineItem, [
+			LookingGlassCompat.AddProcChanceItem(this.ItemDef, [
 				new("Chance",
 					LookingGlassCompat.StatType.Utility,
 					LookingGlassCompat.StatUnits.Percentage,
@@ -59,25 +62,30 @@ namespace StackFix.Items.Impl {
 			]);
 		}
 
-		protected override void ApplyDescription() {
-			bool enabled = this.Enabled;
-			float chanceBasePercent           = enabled ? this.chanceBase.Value : VANILLA_CHANCE_BASE_PERCENT;
-			float chanceStackPercent          = enabled ? this.chanceStack.Value : VANILLA_CHANCE_STACK_PERCENT;
-			ItemStacking.Type chanceStackType = ItemStacking.FromEnum(enabled ? this.chanceStackType.Value : VANILLA_CHANCE_STACK_TYPE);
+		protected override List<LanguageAPI.LanguageOverlay> GetDescriptionOverlays() {
+			float chanceBasePercent           = this.chanceBase.Value;
+			float chanceStackPercent          = this.chanceStack.Value;
+			ItemStacking.Type chanceStackType = ItemStacking.FromEnum(this.chanceStackType.Value);
 
 			string description =
 				$"On Shrine of Chance success, {ItD.Utility($"{ItD.V(chanceBasePercent)}%")}" +
 				$"{ItD.Stack<ModSettings.ChanceDollChanceStacking>(chanceStackPercent, chanceStackType, VANILLA_CHANCE_STACK_TYPE)} chance " +
 				"to get higher rarity items.";
 
-			LanguageAPI.AddOverlay("ITEM_EXTRASHRINEITEM_DESC", description);
+			LanguageAPI.LanguageOverlay baseDescriptionOverlay = LanguageAPI.AddOverlay(this.ItemDef.descriptionToken, description);
 
 			if(ItemQualitiesCompat.Installed)
-				ItemQualitiesCompat.ApplyQualityDescriptions("EXTRASHRINEITEM", description);
+				return [baseDescriptionOverlay, .. ItemQualitiesCompat.ApplyQualityDescriptionOverlays(this.ItemDef, description)];
+
+			return [baseDescriptionOverlay];
 		}
 
 		protected override void ApplyHooks() {
 			IL.RoR2.ShrineChanceBehavior.AddShrineStack += this.ShrineChanceBehavior_AddShrineStack;
+		}
+
+		protected override void UnapplyHooks() {
+			IL.RoR2.ShrineChanceBehavior.AddShrineStack -= this.ShrineChanceBehavior_AddShrineStack;
 		}
 
 		private void ShrineChanceBehavior_AddShrineStack(ILContext il) {

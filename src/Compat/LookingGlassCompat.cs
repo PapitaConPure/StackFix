@@ -121,6 +121,23 @@ namespace StackFix.Compat {
 			Register(itemDef, itemStatsDef);
 		}
 
+		/// <summary>
+		/// Removes an item stats entry if it exists.
+		/// </summary>
+		/// <param name="itemDef"></param>
+		[MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
+		internal static void RemoveItem(ItemDef itemDef) {
+			if(!itemDef || itemDef.itemIndex == ItemIndex.None)
+				return;
+
+			int itemIndex = (int)itemDef.itemIndex;
+
+			if(!ItemDefinitions.allItemDefinitions.ContainsKey(itemIndex))
+				return;
+
+			ItemDefinitions.allItemDefinitions.Remove(itemIndex);
+		}
+
 		[MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
 		public static void Register(ItemDef itemDef, ItemStatsDef itemStatsDef) {
 			if(!itemDef || itemDef.itemIndex == ItemIndex.None)

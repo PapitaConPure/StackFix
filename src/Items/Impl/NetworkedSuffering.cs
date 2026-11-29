@@ -11,10 +11,11 @@ using StackFix.Exceptions;
 using StackFix.Settings;
 using StackFix.Utils;
 using System;
+using System.Collections.Generic;
 using System.Reflection;
 
 namespace StackFix.Items.Impl {
-	internal sealed class NetworkedSuffering: ItemFix, IDisposable {
+	internal sealed class NetworkedSuffering: ItemFix {
 		private const int VANILLA_VIRUS_SPREAD_COUNT_BASE = 4;
 		private const int VANILLA_VIRUS_SPREAD_COUNT_STACK = 2;
 		private const float VANILLA_VIRUS_DAMAGE_BASE = 0.45f;
@@ -26,8 +27,10 @@ namespace StackFix.Items.Impl {
 
 		private ILHook currentMaxHook;
 
+		public override ItemDef ItemDef => DLC3Content.Items.SharedSuffering;
+
 		public override void RegisterSettings(BaseUnityPlugin plugin) {
-			this.fixEnabled  = this.RegisterSetting(plugin, ModSettings.NetworkedSufferingFixEnabled);
+			this.FixEnabled  = this.RegisterSetting(plugin, ModSettings.NetworkedSufferingFixEnabled);
 			this.spreadBase  = this.RegisterSetting(plugin, ModSettings.NetworkedSufferingSpreadBase);
 			this.spreadStack = this.RegisterSetting(plugin, ModSettings.NetworkedSufferingSpreadStack);
 			this.damageBase  = this.RegisterSetting(plugin, ModSettings.NetworkedSufferingDamageBase);
@@ -42,17 +45,18 @@ namespace StackFix.Items.Impl {
 			RiskOfOptionsCompat.AddSliderOption(ModSettings.NetworkedSufferingDamageStack, new(Prefix: "+", Suffix: "%"));
 		}
 
-		public override void RegisterLookingGlassStats() {
-			int maxVirusCountBase() => this.Enabled ? this.spreadBase.Value : VANILLA_VIRUS_SPREAD_COUNT_BASE;
-			int maxVirusCountStack() => this.Enabled ? this.spreadStack.Value : VANILLA_VIRUS_SPREAD_COUNT_STACK;
-			float damageBase() => this.Enabled ? this.damageBase.Value * 0.01f : VANILLA_VIRUS_DAMAGE_BASE;
-			float damageStack() => this.Enabled ? this.damageStack.Value * 0.01f : 0f;
+		protected override void RegisterLookingGlassStats() {
+			int spreadBase() => this.spreadBase.Value;
+			int spreadStack() => this.spreadStack.Value;
 
-			LookingGlassCompat.AddItem(DLC3Content.Items.SharedSuffering, [
+			float damageBase() => this.damageBase.Value * 0.01f;
+			float damageStack() => this.damageStack.Value * 0.01f;
+
+			LookingGlassCompat.AddItem(this.ItemDef, [
 				new("Max Infected Enemies Count",
 					LookingGlassCompat.StatType.Utility,
 					LookingGlassCompat.StatUnits.Number,
-					itemCount => ItemStacking.Linear(maxVirusCountBase(), maxVirusCountStack(), itemCount)),
+					itemCount => ItemStacking.Linear(spreadBase(), spreadStack(), itemCount)),
 				new("Damage Sent to Pool",
 					LookingGlassCompat.StatType.Damage,
 					LookingGlassCompat.StatUnits.Percentage,
@@ -60,27 +64,33 @@ namespace StackFix.Items.Impl {
 			]);
 		}
 
-		protected override void ApplyDescription() {
-			bool enabled = this.Enabled;
-			int maxVirusCountBase  = enabled ? this.spreadBase.Value : VANILLA_VIRUS_SPREAD_COUNT_BASE;
-			int maxVirusCountStack = enabled ? this.spreadStack.Value : VANILLA_VIRUS_SPREAD_COUNT_STACK;
-			float damageBase       = enabled ? this.damageBase.Value : VANILLA_VIRUS_DAMAGE_BASE * 100f;
-			float damageStack      = enabled ? this.damageStack.Value : 0f;
+		protected override List<LanguageAPI.LanguageOverlay> GetDescriptionOverlays() {
+			int spreadBase    = this.spreadBase.Value;
+			int spreadStack   = this.spreadStack.Value;
+			float damageBase  = this.damageBase.Value;
+			float damageStack = this.damageStack.Value;
 
 			string description =
-				$"Infect up to {ItD.Utility(maxVirusCountBase)}{ItD.Stack(maxVirusCountStack)} enemies with a computer virus that " +
+				$"Infect up to {ItD.Utility(spreadBase)}{ItD.Stack(spreadStack)} enemies with a computer virus that " +
 				$"duplicates {ItD.Damage($"{damageBase}%{ItD.Stack(damageStack, "+{0:0.##}%")} of all damage taken")} and sends it to a " +
 				$"global damage pool. Every 3 seconds, ALL infected enemies suffer {ItD.Damage("100% pooled damage")}.";
 
-			LanguageAPI.AddOverlay("ITEM_SHAREDSUFFERING_DESC", description);
+			LanguageAPI.LanguageOverlay baseDescriptionOverlay = LanguageAPI.AddOverlay(this.ItemDef.descriptionToken, description);
 
 			if(ItemQualitiesCompat.Installed)
-				ItemQualitiesCompat.ApplyQualityDescriptions("SHAREDSUFFERING", description);
+				return [baseDescriptionOverlay, .. ItemQualitiesCompat.ApplyQualityDescriptionOverlays(this.ItemDef, description)];
+
+			return [baseDescriptionOverlay];
 		}
 
 		protected override void ApplyHooks() {
 			this.InstallCurrentMaxHook();
 			IL.RoR2.SharedSufferingManager.SendToDamagePool += this.SharedSufferingManager_SendToDamagePool;
+		}
+
+		protected override void UnapplyHooks() {
+			IL.RoR2.SharedSufferingManager.SendToDamagePool -= this.SharedSufferingManager_SendToDamagePool;
+			this.UninstallCurrentMaxHook();
 		}
 
 		private void InstallCurrentMaxHook() {
@@ -94,7 +104,14 @@ namespace StackFix.Items.Impl {
 			this.currentMaxHook = new ILHook(getter, this.SharedSufferingItemBehaviour_CurrentMax);
 		}
 
+		private void UninstallCurrentMaxHook() {
+			this.currentMaxHook?.Dispose();
+			this.currentMaxHook = null;
+		}
+
 		private void SharedSufferingItemBehaviour_CurrentMax(ILContext il) {
+			//FIXME: doesn't get applied/unapplied properly; must investigate further
+
 			il.Body.Instructions.Clear();
 
 			ILCursor cursor = new(il);
@@ -155,11 +172,6 @@ namespace StackFix.Items.Impl {
 			float totalPercent = ItemStacking.Linear(initial, perStack, itemCount);
 
 			return totalPercent * 0.01f;
-		}
-
-		public void Dispose() {
-			this.currentMaxHook?.Dispose();
-			this.currentMaxHook = null;
 		}
 	}
 }

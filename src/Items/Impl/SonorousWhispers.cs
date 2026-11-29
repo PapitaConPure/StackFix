@@ -8,6 +8,7 @@ using StackFix.Compat;
 using StackFix.Exceptions;
 using StackFix.Settings;
 using StackFix.Utils;
+using System.Collections.Generic;
 
 namespace StackFix.Items.Impl {
 	internal sealed class SonorousWhispers: ItemFix {
@@ -24,8 +25,10 @@ namespace StackFix.Items.Impl {
 		private ConfigEntry<float> chanceStack;
 		private ConfigEntry<ModSettings.SonorousWhispersChanceStacking> chanceStackType;
 
+		public override ItemDef ItemDef => DLC2Content.Items.ItemDropChanceOnKill;
+
 		public override void RegisterSettings(BaseUnityPlugin plugin) {
-			this.fixEnabled      = this.RegisterSetting(plugin, ModSettings.SonorousWhispersFixEnabled);
+			this.FixEnabled      = this.RegisterSetting(plugin, ModSettings.SonorousWhispersFixEnabled);
 			this.chanceBase      = this.RegisterSetting(plugin, ModSettings.SonorousWhispersChanceBase);
 			this.chanceStack     = this.RegisterSetting(plugin, ModSettings.SonorousWhispersChanceStack);
 			this.chanceStackType = this.RegisterSetting(plugin, ModSettings.SonorousWhispersChanceStackType);
@@ -38,13 +41,13 @@ namespace StackFix.Items.Impl {
 			RiskOfOptionsCompat.AddChoiceOption(ModSettings.SonorousWhispersChanceStackType);
 		}
 
-		public override void RegisterLookingGlassStats() {
-			float chanceBase() => this.Enabled ? this.chanceBase.Value * 0.01f : VANILLA_ACTUAL_CHANCE_BASE;
-			float chanceStack() => this.Enabled ? this.chanceStack.Value * 0.01f : VANILLA_CHANCE_STACK;
+		protected override void RegisterLookingGlassStats() {
+			float chanceBase() => this.chanceBase.Value * 0.01f;
+			float chanceStack() => this.chanceStack.Value * 0.01f;
 			ModSettings.SonorousWhispersChanceStacking chanceStackType()
-				=> this.Enabled ? this.chanceStackType.Value : VANILLA_CHANCE_STACK_TYPE;
+				=> this.chanceStackType.Value;
 
-			LookingGlassCompat.AddProcChanceItem(DLC2Content.Items.ItemDropChanceOnKill, [
+			LookingGlassCompat.AddProcChanceItem(this.ItemDef, [
 				new("Large Monster Drop Chance",
 					LookingGlassCompat.StatType.Utility,
 					LookingGlassCompat.StatUnits.Percentage,
@@ -65,24 +68,29 @@ namespace StackFix.Items.Impl {
 			]);
 		}
 
-		protected override void ApplyDescription() {
-			bool enabled = this.Enabled;
-			float chanceBasePercent           = enabled ? this.chanceBase.Value : VANILLA_ACTUAL_CHANCE_BASE_PERCENT;
-			float chanceStackPercent          = enabled ? this.chanceStack.Value : VANILLA_CHANCE_STACK_PERCENT;
-			ItemStacking.Type chanceStackType = ItemStacking.FromEnum(enabled ? this.chanceStackType.Value : VANILLA_CHANCE_STACK_TYPE);
+		protected override List<LanguageAPI.LanguageOverlay> GetDescriptionOverlays() {
+			float chanceBasePercent           = this.chanceBase.Value;
+			float chanceStackPercent          = this.chanceStack.Value;
+			ItemStacking.Type chanceStackType = ItemStacking.FromEnum(this.chanceStackType.Value);
 
 			string description =
 				$"When a large monster is killed, it will always drop an item. All elites have a {ItD.Utility($"{ItD.V(chanceBasePercent)}%")} chance " +
 				$"of dropping an item{ItD.Stack<ModSettings.SonorousWhispersChanceStacking>(chanceStackPercent, chanceStackType, "+{0:0.##}%", VANILLA_CHANCE_STACK_TYPE)}.";
 
-			LanguageAPI.AddOverlay("ITEM_ITEMDROPCHANCEONKILL_DESC", description);
+			LanguageAPI.LanguageOverlay baseDescriptionOverlay = LanguageAPI.AddOverlay(this.ItemDef.descriptionToken, description);
 
 			if(ItemQualitiesCompat.Installed)
-				ItemQualitiesCompat.ApplyQualityDescriptions("ITEMDROPCHANCEONKILL", description);
+				return [baseDescriptionOverlay, .. ItemQualitiesCompat.ApplyQualityDescriptionOverlays(this.ItemDef, description)];
+
+			return [baseDescriptionOverlay];
 		}
 
 		protected override void ApplyHooks() {
 			IL.RoR2.GlobalEventManager.OnCharacterDeath += this.GlobalEventManager_OnCharacterDeath;
+		}
+
+		protected override void UnapplyHooks() {
+			IL.RoR2.GlobalEventManager.OnCharacterDeath -= this.GlobalEventManager_OnCharacterDeath;
 		}
 
 		private void GlobalEventManager_OnCharacterDeath(ILContext il) {

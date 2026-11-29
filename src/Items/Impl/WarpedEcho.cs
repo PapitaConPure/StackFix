@@ -9,6 +9,7 @@ using StackFix.Exceptions;
 using StackFix.Settings;
 using StackFix.Utils;
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace StackFix.Items.Impl {
@@ -27,8 +28,10 @@ namespace StackFix.Items.Impl {
 		private ConfigEntry<float> cooldownStack;
 		private ConfigEntry<ModSettings.WarpedEchoCooldownStacking> cooldownStackType;
 
+		public override ItemDef ItemDef => DLC2Content.Items.DelayedDamage;
+
 		public override void RegisterSettings(BaseUnityPlugin plugin) {
-			this.fixEnabled               = this.RegisterSetting(plugin, ModSettings.WarpedEchoFixEnabled);
+			this.FixEnabled               = this.RegisterSetting(plugin, ModSettings.WarpedEchoFixEnabled);
 			this.damageReductionBase      = this.RegisterSetting(plugin, ModSettings.WarpedEchoDamageReductionBase);
 			this.damageReductionStack     = this.RegisterSetting(plugin, ModSettings.WarpedEchoDamageReductionStack);
 			this.damageReductionStackType = this.RegisterSetting(plugin, ModSettings.WarpedEchoDamageReductionStackType);
@@ -51,21 +54,21 @@ namespace StackFix.Items.Impl {
 			RiskOfOptionsCompat.AddChoiceOption(ModSettings.WarpedEchoCooldownStackType);
 		}
 
-		public override void RegisterLookingGlassStats() {
-			float damageReductionBase() => this.Enabled ? this.damageReductionBase.Value * 0.01f : VANILLA_DAMAGE_REDUCTION_BASE;
-			float damageReductionStack() => this.Enabled ? this.damageReductionStack.Value * 0.01f : 0f;
+		protected override void RegisterLookingGlassStats() {
+			float damageReductionBase() => this.damageReductionBase.Value * 0.01f;
+			float damageReductionStack() => this.damageReductionStack.Value * 0.01f;
 			ModSettings.WarpedEchoDamageReductionStacking damageReductionStackType()
-				=> this.Enabled ? this.damageReductionStackType.Value : ModSettings.WarpedEchoDamageReductionStacking.Linear;
+				=> this.damageReductionStackType.Value;
 
-			int damageSpreadBase() => this.Enabled ? this.damageSpreadBase.Value : VANILLA_DAMAGE_SPREAD_BASE;
-			int damageSpreadStack() => this.Enabled ? this.damageSpreadStack.Value : VANILLA_DAMAGE_SPREAD_STACK;
+			int damageSpreadBase() => this.damageSpreadBase.Value;
+			int damageSpreadStack() => this.damageSpreadStack.Value;
 
-			float cooldownBase() => this.Enabled ? this.cooldownBase.Value : VANILLA_COOLDOWN_BASE;
-			float cooldownStack() => this.Enabled ? this.cooldownStack.Value * 0.01f : 0f;
+			float cooldownBase() => this.cooldownBase.Value;
+			float cooldownStack() => this.cooldownStack.Value * 0.01f;
 			ModSettings.WarpedEchoCooldownStacking cooldownStackType()
-				=> this.Enabled ? this.cooldownStackType.Value : ModSettings.WarpedEchoCooldownStacking.Linear;
+				=> this.cooldownStackType.Value;
 
-			LookingGlassCompat.AddItem(DLC2Content.Items.DelayedDamage, [
+			LookingGlassCompat.AddItem(this.ItemDef, [
 				new("Damage Reduction",
 					LookingGlassCompat.StatType.Healing,
 					LookingGlassCompat.StatUnits.Percentage,
@@ -103,16 +106,15 @@ namespace StackFix.Items.Impl {
 			]);
 		}
 
-		protected override void ApplyDescription() {
-			bool enabled = this.Enabled;
-			float damageReductionBase                  = enabled ? this.damageReductionBase.Value  : VANILLA_DAMAGE_REDUCTION_BASE * 100f;
-			float damageReductionStack                 = enabled ? this.damageReductionStack.Value : 0f;
-			ItemStacking.Type damageReductionStackType = enabled ? ItemStacking.FromEnum(this.damageReductionStackType.Value) : ItemStacking.Type.Linear;
-			int damageSpreadBase                       = enabled ? this.damageSpreadBase.Value  : VANILLA_DAMAGE_SPREAD_BASE;
-			int damageSpreadStack                      = enabled ? this.damageSpreadStack.Value : VANILLA_DAMAGE_SPREAD_STACK;
-			float cooldownBase                         = enabled ? this.cooldownBase.Value  : VANILLA_COOLDOWN_BASE;
-			float cooldownStack                        = enabled ? this.cooldownStack.Value : 0f;
-			ItemStacking.Type cooldownStackType        = enabled ? ItemStacking.FromEnum(this.cooldownStackType.Value) : ItemStacking.Type.Linear;
+		protected override List<LanguageAPI.LanguageOverlay> GetDescriptionOverlays() {
+			float damageReductionBase                  = this.damageReductionBase.Value;
+			float damageReductionStack                 = this.damageReductionStack.Value;
+			ItemStacking.Type damageReductionStackType = ItemStacking.FromEnum(this.damageReductionStackType.Value);
+			int damageSpreadBase                       = this.damageSpreadBase.Value;
+			int damageSpreadStack                      = this.damageSpreadStack.Value;
+			float cooldownBase                         = this.cooldownBase.Value;
+			float cooldownStack                        = this.cooldownStack.Value;
+			ItemStacking.Type cooldownStackType        = ItemStacking.FromEnum(this.cooldownStackType.Value);
 
 			string description =
 				$"The next source of damage is {ItD.Healing("reduced")} by {ItD.Healing($"{damageReductionBase:0.##}%")}" +
@@ -120,15 +122,22 @@ namespace StackFix.Items.Impl {
 				$"into {ItD.Utility($"{damageSpreadBase}{ItD.Stack(damageSpreadStack)} hits")}. All echoed damage is {ItD.Utility("non-lethal")} except for " +
 				$"the final hit. Recharges every {ItD.Utility($"{cooldownBase:0.#}s")}{ItD.Stack(cooldownStack, cooldownStackType, "{0:-0.##;-0.##}%")}.";
 
-			LanguageAPI.AddOverlay("ITEM_DELAYEDDAMAGE_DESC", description);
+			LanguageAPI.LanguageOverlay baseDescriptionOverlay = LanguageAPI.AddOverlay(this.ItemDef.descriptionToken, description);
 
 			if(ItemQualitiesCompat.Installed)
-				ItemQualitiesCompat.ApplyQualityDescriptions("DELAYEDDAMAGE", description);
+				return [baseDescriptionOverlay, .. ItemQualitiesCompat.ApplyQualityDescriptionOverlays(this.ItemDef, description)];
+
+			return [baseDescriptionOverlay];
 		}
 
 		protected override void ApplyHooks() {
 			IL.RoR2.HealthComponent.TakeDamageProcess += this.HealthComponent_TakeDamageProcess;
 			IL.RoR2.CharacterBody.UpdateDelayedDamage += this.CharacterBody_UpdateDelayedDamage;
+		}
+
+		protected override void UnapplyHooks() {
+			IL.RoR2.CharacterBody.UpdateDelayedDamage -= this.CharacterBody_UpdateDelayedDamage;
+			IL.RoR2.HealthComponent.TakeDamageProcess -= this.HealthComponent_TakeDamageProcess;
 		}
 
 		private void HealthComponent_TakeDamageProcess(ILContext il) {

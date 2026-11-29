@@ -5,12 +5,23 @@ using RiskOfOptions;
 using RiskOfOptions.Options;
 using RiskOfOptions.OptionConfigs;
 using ConfigEntryExt;
+using System.Collections.Generic;
 
 namespace StackFix.Compat {
 	internal static class RiskOfOptionsCompat {
 		public const string GUID = "com.rune580.riskofoptions";
 
 		public static bool Installed => BepInEx.Bootstrap.Chainloader.PluginInfos.ContainsKey(GUID);
+
+		private static readonly HashSet<SectionKeyPair> registeredOptions = [];
+
+		[MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
+		public static bool HasOption<TValue>(ConfigEntryExt<TValue> entry) where TValue : IComparable
+			=> registeredOptions.Contains(SectionKeyPair.From(entry));
+
+		[MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
+		private static bool AddOption<TValue>(ConfigEntryExt<TValue> entry) where TValue : IComparable
+			=> registeredOptions.Add(SectionKeyPair.From(entry));
 
 		[MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
 		public static void SetModIcon(UnityEngine.Sprite sprite) {
@@ -26,12 +37,19 @@ namespace StackFix.Compat {
 
 		[MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
 		public static void AddCheckboxOption(ConfigEntryExt<bool> entry, AddCheckboxOptionConfig config = null) {
+			if(HasOption(entry)) {
+				Plugin.Logging.LogWarning($"Entry '{entry.Section}::{entry.Name}' was already registered in Risk Of Options.");
+				return;
+			}
+
 			ModSettingsManager.AddOption(new CheckBoxOption(
 				entry.ConfigEntry,
 				new CheckBoxConfig() {
 					restartRequired = config?.RestartRequired ?? false,
 					description = entry.Description,
 				}));
+
+			AddOption(entry);
 		}
 
 		public enum TextInputOptionLineType {
@@ -46,6 +64,11 @@ namespace StackFix.Compat {
 
 		[MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
 		public static void AddTextInputOption(ConfigEntryExt<string> entry, AddTextInputOptionConfig config = null) {
+			if(HasOption(entry)) {
+				Plugin.Logging.LogWarning($"Entry '{entry.Section}::{entry.Name}' was already registered in Risk Of Options.");
+				return;
+			}
+
 			ModSettingsManager.AddOption(new StringInputFieldOption(
 				entry.ConfigEntry,
 				new InputFieldConfig() {
@@ -58,6 +81,8 @@ namespace StackFix.Compat {
 						_ => TMPro.TMP_InputField.LineType.SingleLine,
 					},
 				}));
+
+			AddOption(entry);
 		}
 
 		public record AddIntSliderOptionConfig(bool RestartRequired = false, string FormatString = "{0}", string Prefix = "", string Suffix = "");
@@ -66,6 +91,11 @@ namespace StackFix.Compat {
 		public static void AddSliderOption(
 			ConfigEntryExt<int> entry,
 			AddIntSliderOptionConfig config = null) {
+			if(HasOption(entry)) {
+				Plugin.Logging.LogWarning($"Entry '{entry.Section}::{entry.Name}' was already registered in Risk Of Options.");
+				return;
+			}
+
 			GetRangeFromEntry(entry, out int min, out int max);
 
 			ModSettingsManager.AddOption(new IntSliderOption(
@@ -77,6 +107,8 @@ namespace StackFix.Compat {
 					description = entry.Description,
 					formatString = $"{config?.Prefix}{config?.FormatString ?? "{0}"}{config?.Suffix}",
 				}));
+
+			AddOption(entry);
 		}
 
 		public record AddFloatSliderOptionConfig(bool RestartRequired = false, string FormatString = "{0:0.##}", string Prefix = "", string Suffix = "", float Step = 0.01f);
@@ -85,6 +117,11 @@ namespace StackFix.Compat {
 		public static void AddSliderOption(
 			ConfigEntryExt<float> entry,
 			AddFloatSliderOptionConfig config = null) {
+			if(HasOption(entry)) {
+				Plugin.Logging.LogWarning($"Entry '{entry.Section}::{entry.Name}' was already registered in Risk Of Options.");
+				return;
+			}
+
 			GetRangeFromEntry(entry, out float min, out float max);
 
 			if(config != null && config.Step > 0)
@@ -107,17 +144,26 @@ namespace StackFix.Compat {
 						restartRequired = config?.RestartRequired ?? false,
 						FormatString = $"{config?.Prefix ?? ""}{config?.FormatString ?? "{0:0.##}"}{config?.Suffix ?? ""}",
 					}));
+
+			AddOption(entry);
 		}
 
 		public record AddChoiceOptionConfig(bool RestartRequired = false);
 
 		public static void AddChoiceOption<TEnum>(ConfigEntryExt<TEnum> entry, AddChoiceOptionConfig config = null) where TEnum : struct, Enum {
+			if(HasOption(entry)) {
+				Plugin.Logging.LogWarning($"Entry '{entry.Section}::{entry.Name}' was already registered in Risk Of Options.");
+				return;
+			}
+
 			ModSettingsManager.AddOption(new ChoiceOption(
 				entry.ConfigEntry,
 				new ChoiceConfig {
 					restartRequired = config?.RestartRequired ?? false,
 					description = entry.Description,
 				}));
+
+			AddOption(entry);
 		}
 
 		private static void GetRangeFromEntry(ConfigEntryExt<int> entry, out int min, out int max) {

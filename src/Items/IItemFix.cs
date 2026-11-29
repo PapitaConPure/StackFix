@@ -1,10 +1,12 @@
-﻿using RoR2;
-using StackFix.Settings;
+﻿using StackFix.Settings;
 
 namespace StackFix.Items {
 	internal interface IItemFix: ISettingsRegistrar {
-		public bool Applied { get; }
-		public void ApplyFix();
-		public void RegisterLookingGlassStats();
+		bool Initialized { get; }
+		bool Applied { get; }
+		void Initialize();
+		void Cleanup();
+		void ApplyFix();
+		void UnapplyFix();
 	}
 }

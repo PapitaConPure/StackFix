@@ -24,6 +24,7 @@ namespace StackFix.Items.Impl {
 		private const float VANILLA_MAX_CHARGE_DISCHARGE_DISTANCE_BASE = 32.3f;
 		private const float VANILLA_MAX_CHARGE_DISCHARGE_DISTANCE_STACK = 7.5f;
 		private const float VANILLA_CHARGE_THRESHOLD_BASE = 0.25f;
+		private const float VANILLA_CHARGE_THRESHOLD_BASE_PERCENT = VANILLA_CHARGE_THRESHOLD_BASE * 100f;
 		private const float VANILLA_AURA_RADIUS_START_SIZE = 5f;
 		private const ItemTag VANILLA_CATEGORY = ItemTag.Damage;
 
@@ -37,12 +38,19 @@ namespace StackFix.Items.Impl {
 		private ConfigEntry<float> distanceStack;
 		private ConfigEntry<ModSettings.FaradaySpurCategory> category;
 
+		public override ItemDef ItemDef => DLC3Content.Items.JumpDamageStrike;
+
 		public FaradaySpur() {
-			this.AddExtraFix(() => {
-				this.fixEnabled.SettingChanged += this.OnItemCategoryChanged;
-				this.category.SettingChanged += this.OnItemCategoryChanged;
-				ItemCatalog.availability.CallWhenAvailable(this.ApplyItemCategory);
-			});
+			this.AddExtraFix(
+				doFix: () => {
+					this.FixEnabled.SettingChanged += this.OnItemCategoryChanged;
+					this.category.SettingChanged += this.OnItemCategoryChanged;
+					this.ApplyItemCategory();
+				},
+				undoFix: () => {
+					this.category.SettingChanged -= this.OnItemCategoryChanged;
+					this.FixEnabled.SettingChanged -= this.OnItemCategoryChanged;
+				});
 		}
 
 		private void OnItemCategoryChanged(object sender, EventArgs e)
@@ -56,11 +64,11 @@ namespace StackFix.Items.Impl {
 				= GetEnumValues<ModSettings.FaradaySpurCategory>()
 					.Select(toItemTag);
 
-			ItemTag newTag = this.fixEnabled.Value
+			ItemTag newTag = this.FixEnabled.Value
 				? toItemTag(this.category.Value)
 				: VANILLA_CATEGORY;
 
-			ItemTag[] tags = DLC3Content.Items.JumpDamageStrike.tags;
+			ItemTag[] tags = this.ItemDef.tags;
 			for(int i = 0; i < tags.Length; i++) {
 				if(possibleTags.Contains(tags[i])) {
 					tags[i] = newTag;
@@ -73,7 +81,7 @@ namespace StackFix.Items.Impl {
 		}
 
 		public override void RegisterSettings(BaseUnityPlugin plugin) {
-			this.fixEnabled      = this.RegisterSetting(plugin, ModSettings.FaradaySpurFixEnabled);
+			this.FixEnabled      = this.RegisterSetting(plugin, ModSettings.FaradaySpurFixEnabled);
 			this.moveSpeedBase   = this.RegisterSetting(plugin, ModSettings.FaradaySpurMoveSpeedBase);
 			this.moveSpeedStack  = this.RegisterSetting(plugin, ModSettings.FaradaySpurMoveSpeedStack);
 			this.jumpHeightBase  = this.RegisterSetting(plugin, ModSettings.FaradaySpurJumpHeightBase);
@@ -98,20 +106,20 @@ namespace StackFix.Items.Impl {
 			RiskOfOptionsCompat.AddChoiceOption(ModSettings.FaradaySpurSelectedCategory);
 		}
 
-		public override void RegisterLookingGlassStats() {
-			float moveSpeedBase() => this.Enabled ? this.moveSpeedBase.Value * 0.01f : VANILLA_MAX_CHARGE_MOVE_SPEED_BASE;
-			float moveSpeedStack() => this.Enabled ? this.moveSpeedStack.Value * 0.01f : 0f;
+		protected override void RegisterLookingGlassStats() {
+			float moveSpeedBase() => this.moveSpeedBase.Value * 0.01f;
+			float moveSpeedStack() => this.moveSpeedStack.Value * 0.01f;
 
-			float jumpHeightBase() => this.Enabled ? this.jumpHeightBase.Value * 0.01f : VANILLA_MAX_CHARGE_JUMP_HEIGHT_BASE;
-			float jumpHeightStack() => this.Enabled ? this.jumpHeightStack.Value * 0.01f : 0f;
+			float jumpHeightBase() => this.jumpHeightBase.Value * 0.01f;
+			float jumpHeightStack() => this.jumpHeightStack.Value * 0.01f;
 
-			float damageBase() => this.Enabled ? this.damageBase.Value * 0.01f : VANILLA_DISCHARGE_DAMAGE_BASE;
-			float damageStack() => this.Enabled ? this.damageStack.Value * 0.01f : VANILLA_DISCHARGE_DAMAGE_STACK;
+			float damageBase() => this.damageBase.Value * 0.01f;
+			float damageStack() => this.damageStack.Value * 0.01f;
 
-			float maxDistanceBase() => this.Enabled ? this.distanceBase.Value : VANILLA_MAX_CHARGE_DISCHARGE_DISTANCE_BASE;
-			float maxDistanceStack() => this.Enabled ? this.distanceStack.Value : VANILLA_MAX_CHARGE_DISCHARGE_DISTANCE_STACK;
+			float maxDistanceBase() => this.distanceBase.Value;
+			float maxDistanceStack() => this.distanceStack.Value;
 
-			LookingGlassCompat.AddItem(DLC3Content.Items.JumpDamageStrike, [
+			LookingGlassCompat.AddItem(this.ItemDef, [
 				new("Max Movement Speed",
 					LookingGlassCompat.StatType.Utility,
 					LookingGlassCompat.StatUnits.Percentage,
@@ -131,21 +139,20 @@ namespace StackFix.Items.Impl {
 			]);
 		}
 
-		protected override void ApplyDescription() {
-			bool enabled = this.Enabled;
-			float moveSpeedBase      = enabled ? this.moveSpeedBase.Value : VANILLA_MAX_CHARGE_MOVE_SPEED_BASE * 100f;
-			float moveSpeedStack     = enabled ? this.moveSpeedStack.Value : 0f;
-			float jumpHeightBase     = enabled ? this.jumpHeightBase.Value : VANILLA_MAX_CHARGE_JUMP_HEIGHT_BASE * 100f;
-			float jumpHeightStack    = enabled ? this.jumpHeightStack.Value : 0f;
-			float damageBase         = enabled ? this.damageBase.Value : VANILLA_DISCHARGE_DAMAGE_BASE * 100f;
-			float damageStack        = enabled ? this.damageStack.Value : VANILLA_DISCHARGE_DAMAGE_STACK * 100f;
+		protected override List<LanguageAPI.LanguageOverlay> GetDescriptionOverlays() {
+			float moveSpeedBase      = this.moveSpeedBase.Value;
+			float moveSpeedStack     = this.moveSpeedStack.Value;
+			float jumpHeightBase     = this.jumpHeightBase.Value;
+			float jumpHeightStack    = this.jumpHeightStack.Value;
+			float damageBase         = this.damageBase.Value;
+			float damageStack        = this.damageStack.Value;
 			float thresDistanceBase  = VANILLA_THRESHOLD_CHARGE_DISCHARGE_DISTANCE_BASE;
-			float maxDistanceBase    = enabled ? this.distanceBase.Value : VANILLA_MAX_CHARGE_DISCHARGE_DISTANCE_BASE;
-			float maxDistanceStack   = enabled ? this.distanceStack.Value : VANILLA_MAX_CHARGE_DISCHARGE_DISTANCE_STACK;
-			float thresBase          = VANILLA_CHARGE_THRESHOLD_BASE * 100f;
+			float maxDistanceBase    = this.distanceBase.Value;
+			float maxDistanceStack   = this.distanceStack.Value;
+			float thresBase          = VANILLA_CHARGE_THRESHOLD_BASE_PERCENT;
 			float thresStack         = 0f;
 
-			LanguageAPI.AddOverlay("ITEM_JUMPDAMAGESTRIKE_DESC",
+			LanguageAPI.LanguageOverlay baseDescriptionOverlay = LanguageAPI.AddOverlay(this.ItemDef.descriptionToken,
 				$"Moving around builds up {ItD.Utility("charge")}, granting up to " +
 				$"{ItD.Utility($"+{ItD.V(moveSpeedBase)}%{ItD.Stack(moveSpeedStack, "+{0:0.##}%")} movement speed")} " +
 				$"and {ItD.Utility($"+{ItD.V(jumpHeightBase)}%{ItD.Stack(jumpHeightStack, "+{0:0}%")} jump height")} at 100%. " +
@@ -154,8 +161,8 @@ namespace StackFix.Items.Impl {
 				$"in a {ItD.Damage($"{ItD.V(thresDistanceBase)}m")} to {ItD.Damage($"{ItD.V(maxDistanceBase)}m" +
 				$"{ItD.Stack(maxDistanceStack, "+{0:0.#}m")}")} area.");
 
-			if(ItemQualitiesCompat.Installed)
-				ItemQualitiesCompat.ApplyQualityDescriptions("JUMPDAMAGESTRIKE", [
+			if(ItemQualitiesCompat.Installed) {
+				List<LanguageAPI.LanguageOverlay> qualityOverlays = ItemQualitiesCompat.ApplyQualityDescriptionOverlays(this.ItemDef, [
 					new(ItD.Utility("+160% movement speed"),
 						ItD.Utility("+{0}%{1} movement speed"),
 						ItD.V(moveSpeedBase),
@@ -174,6 +181,10 @@ namespace StackFix.Items.Impl {
 						ItD.Damage($"{ItD.V(maxDistanceBase)}m"),
 						ItD.Stack(maxDistanceStack, "+{0:0.#}m")),
 				]);
+				return [baseDescriptionOverlay, .. qualityOverlays];
+			}
+
+			return [baseDescriptionOverlay];
 		}
 
 		protected override void ApplyHooks() {
@@ -181,16 +192,23 @@ namespace StackFix.Items.Impl {
 			IL.RoR2.Items.JumpDamageStrikeBodyBehavior.DischargeEffects += this.JumpDamageStrikeBodyBehavior_DischargeEffects;
 			IL.RoR2.Items.JumpDamageStrikeBodyBehavior.GetRadius += this.JumpDamageStrikeBodyBehavior_GetRadius;
 
-			//I am going to jump off an [INFERIOR CONSTRUCT]
-			ItemCatalog.availability.CallWhenAvailable(() => {
-				if(Plugin.Enabled != null)
-					Plugin.Enabled.SettingChanged += this.OnBaseDistanceChanged;
+			Plugin.Enabled.SettingChanged += this.OnBaseDistanceChanged;
+			this.FixEnabled.SettingChanged += this.OnBaseDistanceChanged;
+			this.distanceBase.SettingChanged += this.OnBaseDistanceChanged;
 
-				this.fixEnabled.SettingChanged += this.OnBaseDistanceChanged;
-				this.distanceBase.SettingChanged += this.OnBaseDistanceChanged;
+			this.ApplyBaseDistance();
+		}
 
-				this.ApplyBaseDistance();
-			});
+		protected override void UnapplyHooks() {
+			this.UnapplyBaseDistance();
+
+			this.distanceBase.SettingChanged -= this.OnBaseDistanceChanged;
+			this.FixEnabled.SettingChanged -= this.OnBaseDistanceChanged;
+			Plugin.Enabled.SettingChanged -= this.OnBaseDistanceChanged;
+
+			IL.RoR2.Items.JumpDamageStrikeBodyBehavior.GetRadius -= this.JumpDamageStrikeBodyBehavior_GetRadius;
+			IL.RoR2.Items.JumpDamageStrikeBodyBehavior.DischargeEffects -= this.JumpDamageStrikeBodyBehavior_DischargeEffects;
+			IL.RoR2.CharacterBody.RecalculateStats -= this.CharacterBody_RecalculateStats;
 		}
 
 		private void CharacterBody_RecalculateStats(ILContext il) {
@@ -282,13 +300,16 @@ namespace StackFix.Items.Impl {
 			if(!cursor.TryGotoNext(MoveType.After, instr => instr.MatchLdcR4(VANILLA_DISCHARGE_DAMAGE_BASE)))
 				throw new ILSeekException(il, "base damage", nameof(JumpDamageStrikeBodyBehavior.DischargeEffects));
 
-			cursor.EmitDelegate(this.ModifyBaseDamage);
+			Instruction baseDamageInstr = cursor.Prev;
 
 			cursor.Index = 0;
 			if(!cursor.TryGotoNext(MoveType.After, instr => instr.MatchLdcR4(VANILLA_DISCHARGE_DAMAGE_STACK)))
 				throw new ILSeekException(il, "stack damage", nameof(JumpDamageStrikeBodyBehavior.DischargeEffects));
 
 			cursor.EmitDelegate(this.ModifyStackDamage);
+
+			cursor.Goto(baseDamageInstr, MoveType.After);
+			cursor.EmitDelegate(this.ModifyBaseDamage);
 		}
 
 		private float ModifyBaseDamage(float baseDamage) {
@@ -326,7 +347,7 @@ namespace StackFix.Items.Impl {
 
 		private void ApplyBaseDistance() {
 			if(!this.Enabled) {
-				JumpDamageStrikeBodyBehavior.auraRadiusStartSize = VANILLA_AURA_RADIUS_START_SIZE;
+				this.UnapplyBaseDistance();
 				return;
 			}
 
@@ -337,6 +358,10 @@ namespace StackFix.Items.Impl {
 				- VANILLA_MAX_CHARGE_DISCHARGE_DISTANCE_BASE
 				+ VANILLA_MAX_CHARGE_DISCHARGE_DISTANCE_STACK //{stacks * 7.5f} | stacks = 1 initially
 				+ VANILLA_AURA_RADIUS_START_SIZE;
+		}
+
+		private void UnapplyBaseDistance() {
+			JumpDamageStrikeBodyBehavior.auraRadiusStartSize = VANILLA_AURA_RADIUS_START_SIZE;
 		}
 	}
 }

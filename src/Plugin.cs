@@ -52,22 +52,36 @@ namespace StackFix {
 			Stopwatch stopwatch = Stopwatch.StartNew();
 
 			this.MeasureAction("Register Settings", this.RegisterSettings);
-			this.MeasureAction("Apply Item Fixes", this.TryApplyItemFixes);
 			this.ListenToExtraEvents();
 
-			this.TryRegisterRiskOfOptions();
-			this.TryRegisterLookingGlass();
+			this.TryRegisterRiskOfOptionsOnAwake();
+
+			ItemCatalog.availability.CallWhenAvailable(this.OnItemAvailability);
 
 			stopwatch.Stop();
 			this.Logger.LogInfo($"{PluginInfo.PLUGIN_NAME} {PluginInfo.PLUGIN_VERSION} loaded in {stopwatch.ElapsedMilliseconds}ms.");
 		}
 
+		private void OnItemAvailability() {
+			Stopwatch stopwatch = Stopwatch.StartNew();
+
+			this.MeasureAction("Apply Item Fixes", this.TryInitializeItemFixes);
+
+			this.TryRegisterRiskOfOptionsOnItemCatalogAvailable();
+
+			stopwatch.Stop();
+			this.Logger.LogInfo($"{PluginInfo.PLUGIN_NAME} {PluginInfo.PLUGIN_VERSION} applied fixes and compatibility in {stopwatch.ElapsedMilliseconds}ms.");
+		}
+
 		public void OnDestroy() {
-			foreach(IItemFix itemFix in this.ItemFixes)
-				if(itemFix is IDisposable toBeDisposed)
-					toBeDisposed.Dispose();
+			Stopwatch stopwatch = Stopwatch.StartNew();
+
+			this.MeasureAction("Unapply Item Fixes", this.TryCleanupItemFixes);
 
 			ModSettings.OnDestroy();
+
+			stopwatch.Stop();
+			this.Logger.LogInfo($"{PluginInfo.PLUGIN_NAME} {PluginInfo.PLUGIN_VERSION} cleaned up fixes and compatibility in {stopwatch.ElapsedMilliseconds}ms.");
 
 			SingletonHelper.Unassign(ref instance, this);
 		}
@@ -85,20 +99,39 @@ namespace StackFix {
 			Megumin = ModSettings.Megumin.RegisterFor(this);
 		}
 
-		private void TryApplyItemFixes() {
+		private void TryInitializeItemFixes() {
 			foreach(IItemFix itemFix in this.ItemFixes)
 				try {
-					itemFix.ApplyFix();
+					itemFix.Initialize();
 				} catch(ILSeekException ex) {
 					this.Logger.LogError(ex);
 					this.Logger.LogWarning($"Item fix '{itemFix}' was skipped because of an unresolved IL mismatch.");
 				} catch(MissingMethodException ex) {
 					this.Logger.LogError(ex);
 					this.Logger.LogWarning($"Item fix '{itemFix}' was skipped because of a missing IL method.");
+				} catch(Exception ex) {
+					this.Logger.LogError(ex);
+					this.Logger.LogWarning($"Failed to initialize item fix '{itemFix}'.");
 				}
 		}
 
-		private void TryRegisterRiskOfOptions() {
+		private void TryCleanupItemFixes() {
+			foreach(IItemFix itemFix in this.ItemFixes)
+				try {
+					itemFix.Cleanup();
+				} catch(ILSeekException ex) {
+					this.Logger.LogError(ex);
+					this.Logger.LogWarning($"Item fix '{itemFix}' couldn't be unapplied because of an unresolved IL mismatch. It is highly recommended to restart the game.");
+				} catch(MissingMethodException ex) {
+					this.Logger.LogError(ex);
+					this.Logger.LogWarning($"Item fix '{itemFix}' couldn't be unapplied because of a missing IL method. It is highly recommended to restart the game.");
+				} catch(Exception ex) {
+					this.Logger.LogError(ex);
+					this.Logger.LogWarning($"Failed to unapply item fix '{itemFix}' due to an unexpected, unknown error. It is highly recommended to restart the game.");
+				}
+		}
+
+		private void TryRegisterRiskOfOptionsOnAwake() {
 			if(!RiskOfOptionsCompat.Installed)
 				return;
 
@@ -115,45 +148,37 @@ namespace StackFix {
 				RiskOfOptionsCompat.AddCheckboxOption(ModSettings.ShowStackingType);
 				RiskOfOptionsCompat.AddTextInputOption(ModSettings.StackingFormat);
 
+#if DEBUG
+				this.Logger.LogDebug("Risk Of Options support partially initialized! Awaiting item catalog availability for the rest...");
+#endif
+			} catch(Exception ex) {
+				this.Logger.LogError(ex);
+				this.Logger.LogWarning($"Could not register Risk Of Options settings.");
+			}
+		}
+
+		private void TryRegisterRiskOfOptionsOnItemCatalogAvailable() {
+			if(!RiskOfOptionsCompat.Installed)
+				return;
+
+#if DEBUG
+			this.Logger.LogDebug("Risk Of Options is installed. Trying to add remaining settings now that the item catalog is available...");
+#endif
+
+			try {
 				foreach(IItemFix itemFix in this.ItemFixes)
-					if(itemFix.Applied)
+					if(itemFix.Initialized)
 						itemFix.RegisterRiskOfOptionsSettings();
 
 				RiskOfOptionsCompat.AddChoiceOption(ModSettings.Megumin);
 
 #if DEBUG
-				this.Logger.LogDebug("Risk Of Options support initialized!");
+				this.Logger.LogDebug("Risk Of Options support fully initialized!");
 #endif
 			} catch(Exception ex) {
-				this.Logger.LogWarning($"Could not register Risk Of Options settings: {ex}");
+				this.Logger.LogError(ex);
+				this.Logger.LogWarning($"Could not register remaining Risk Of Options settings.");
 			}
-		}
-
-		private void TryRegisterLookingGlass() {
-			if(!LookingGlassCompat.Installed)
-				return;
-
-#if DEBUG
-			this.Logger.LogDebug("LookingGlass is installed and support will be initialized when items catalog is ready.");
-#endif
-
-			ItemCatalog.availability.CallWhenAvailable(() => {
-				try {
-#if DEBUG
-					this.Logger.LogDebug("Trying to initialize LookingGlass support...");
-#endif
-
-					foreach(IItemFix itemFix in this.ItemFixes)
-						if(itemFix.Applied)
-							itemFix.RegisterLookingGlassStats();
-
-#if DEBUG
-					this.Logger.LogDebug("LookingGlass support initialized!");
-#endif
-				} catch(Exception ex) {
-					this.Logger.LogWarning($"Could not initialize LookingGlass support: {ex}");
-				}
-			});
 		}
 
 		private void ListenToExtraEvents() {

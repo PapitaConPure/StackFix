@@ -8,6 +8,7 @@ using StackFix.Compat;
 using StackFix.Exceptions;
 using StackFix.Settings;
 using StackFix.Utils;
+using System.Collections.Generic;
 
 namespace StackFix.Items.Impl {
 	internal sealed class BolsteringLantern: ItemFix {
@@ -22,8 +23,10 @@ namespace StackFix.Items.Impl {
 		private ConfigEntry<int> characterCountMaxBase;
 		private ConfigEntry<int> characterCountMaxStack;
 
+		public override ItemDef ItemDef => DLC2Content.Items.AttackSpeedPerNearbyAllyOrEnemy;
+
 		public override void RegisterSettings(BaseUnityPlugin plugin) {
-			this.fixEnabled             = this.RegisterSetting(plugin, ModSettings.BolsteringLanternFixEnabled);
+			this.FixEnabled             = this.RegisterSetting(plugin, ModSettings.BolsteringLanternFixEnabled);
 			this.attackSpeedBase        = this.RegisterSetting(plugin, ModSettings.BolsteringLanternAttackSpeedBase);
 			this.attackSpeedStack       = this.RegisterSetting(plugin, ModSettings.BolsteringLanternAttackSpeedStack);
 			this.characterCountMaxBase  = this.RegisterSetting(plugin, ModSettings.BolsteringLanternCharacterCountMaxBase);
@@ -38,14 +41,14 @@ namespace StackFix.Items.Impl {
 			RiskOfOptionsCompat.AddSliderOption(ModSettings.BolsteringLanternCharacterCountMaxStack, new(Prefix: "+"));
 		}
 
-		public override void RegisterLookingGlassStats() {
-			float attackSpeedBase() => this.Enabled ? this.attackSpeedBase.Value * 0.01f : VANILLA_ATTACK_SPEED_BASE;
-			float attackSpeedStack() => this.Enabled ? this.attackSpeedStack.Value * 0.01f : VANILLA_ATTACK_SPEED_STACK;
+		protected override void RegisterLookingGlassStats() {
+			float attackSpeedBase() => this.attackSpeedBase.Value * 0.01f;
+			float attackSpeedStack() => this.attackSpeedStack.Value * 0.01f;
 
-			int charaCountMaxBase() => this.Enabled ? this.characterCountMaxBase.Value : VANILLA_CHARACTER_COUNT_MAX_BASE;
-			int charaCountMaxStack() => this.Enabled ? this.characterCountMaxStack.Value : VANILLA_CHARACTER_COUNT_MAX_STACK;
+			int charaCountMaxBase() => this.characterCountMaxBase.Value;
+			int charaCountMaxStack() => this.characterCountMaxStack.Value;
 
-			LookingGlassCompat.AddItem(DLC2Content.Items.AttackSpeedPerNearbyAllyOrEnemy, [
+			LookingGlassCompat.AddItem(this.ItemDef, [
 				new("Attack Speed per Nearby Character",
 					LookingGlassCompat.StatType.Damage,
 					LookingGlassCompat.StatUnits.Percentage,
@@ -62,27 +65,33 @@ namespace StackFix.Items.Impl {
 			]);
 		}
 
-		protected override void ApplyDescription() {
-			bool enabled = this.Enabled;
-			float attackSpeedBase  = enabled ? this.attackSpeedBase.Value : VANILLA_ATTACK_SPEED_BASE * 100f;
-			float attackSpeedStack = enabled ? this.attackSpeedStack.Value : VANILLA_ATTACK_SPEED_STACK * 100f;
-			int charaCountMaxBase  = enabled ? this.characterCountMaxBase.Value : VANILLA_CHARACTER_COUNT_MAX_BASE;
-			int charaCountMaxStack = enabled ? this.characterCountMaxStack.Value : VANILLA_CHARACTER_COUNT_MAX_STACK;
+		protected override List<LanguageAPI.LanguageOverlay> GetDescriptionOverlays() {
+			float attackSpeedBase  = this.attackSpeedBase.Value;
+			float attackSpeedStack = this.attackSpeedStack.Value;
+			int charaCountMaxBase  = this.characterCountMaxBase.Value;
+			int charaCountMaxStack = this.characterCountMaxStack.Value;
 			float rangeBase = VANILLA_RANGE_BASE;
 
 			string description =
 				$"Increase your {ItD.Damage("attack speed")} by {ItD.Damage($"{ItD.V(attackSpeedBase)}%")}{ItD.Stack(attackSpeedStack, "+{0:0.##}%")} " +
 				$"for up to {ItD.Utility(charaCountMaxBase)}{ItD.Stack(charaCountMaxStack)} enemies and allies within {ItD.Utility(ItD.V(rangeBase))} meters.";
 
-			LanguageAPI.AddOverlay("ITEM_ATTACKSPEEDPERNEARBYALLYORENEMY_DESC", description);
+			LanguageAPI.LanguageOverlay baseDescriptionOverlay = LanguageAPI.AddOverlay(this.ItemDef.descriptionToken, description);
 
 			if(ItemQualitiesCompat.Installed)
-				ItemQualitiesCompat.ApplyQualityDescriptions("ATTACKSPEEDPERNEARBYALLYORENEMY", description);
+				return [baseDescriptionOverlay, .. ItemQualitiesCompat.ApplyQualityDescriptionOverlays(this.ItemDef, description)];
+
+			return [baseDescriptionOverlay];
 		}
 
 		protected override void ApplyHooks() {
 			IL.RoR2.CharacterBody.RecalculateStats += this.CharacterBody_RecalculateStats;
 			IL.RoR2.AttackSpeedPerNearbyCollider.UpdateValues += this.AttackSpeedPerNearbyCollider_UpdateValues;
+		}
+
+		protected override void UnapplyHooks() {
+			IL.RoR2.AttackSpeedPerNearbyCollider.UpdateValues -= this.AttackSpeedPerNearbyCollider_UpdateValues;
+			IL.RoR2.CharacterBody.RecalculateStats -= this.CharacterBody_RecalculateStats;
 		}
 
 		private void CharacterBody_RecalculateStats(ILContext il) {
