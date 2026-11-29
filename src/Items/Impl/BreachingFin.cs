@@ -5,7 +5,6 @@ using MonoMod.Cil;
 using R2API;
 using RoR2;
 using StackFix.Compat;
-using StackFix.Exceptions;
 using StackFix.Settings;
 using StackFix.Utils;
 using System;
@@ -146,13 +145,17 @@ namespace StackFix.Items.Impl {
 		private void HealthComponent_TakeDamageProcess(ILContext il) {
 			ILCursor cursor = new(il);
 
-			if(!cursor.TryGotoNext(MoveType.After, instr => instr.MatchLdsfld(typeof(KnockbackFinUtil), nameof(KnockbackFinUtil.baseJuggles))))
-				throw new ILSeekException(il, "base juggles", nameof(HealthComponent.TakeDamageProcess));
+			if(!cursor.TryGotoNext(MoveType.After, instr => instr.MatchLdsfld(typeof(KnockbackFinUtil), nameof(KnockbackFinUtil.baseJuggles)))) {
+				this.LogILMismatch(il, "base juggles", nameof(HealthComponent.TakeDamageProcess));
+				return;
+			}
 
 			Instruction baseJugglesInstr = cursor.Prev;
 
-			if(!cursor.TryGotoNext(MoveType.After, instr => instr.MatchLdsfld(typeof(KnockbackFinUtil), nameof(KnockbackFinUtil.jugglesPerStackBeyond1))))
-				throw new ILSeekException(il, "stack juggles", nameof(HealthComponent.TakeDamageProcess));
+			if(!cursor.TryGotoNext(MoveType.After, instr => instr.MatchLdsfld(typeof(KnockbackFinUtil), nameof(KnockbackFinUtil.jugglesPerStackBeyond1)))) {
+				this.LogILMismatch(il, "stack juggles", nameof(HealthComponent.TakeDamageProcess));
+				return;
+			}
 
 			cursor.EmitDelegate(this.ModifyStackJuggles);
 
@@ -177,8 +180,10 @@ namespace StackFix.Items.Impl {
 		private void KnockbackFinUtil_ModifyDamageInfo(ILContext il) {
 			ILCursor cursor = new(il);
 
-			if(!cursor.TryGotoNext(MoveType.After, instr => instr.MatchLdsfld(typeof(KnockbackFinUtil), nameof(KnockbackFinUtil.damageAddPerJuggle))))
-				throw new ILSeekException(il, "damageAddPerJuggle", nameof(KnockbackFinUtil.ModifyDamageInfo));
+			if(!cursor.TryGotoNext(MoveType.After, instr => instr.MatchLdsfld(typeof(KnockbackFinUtil), nameof(KnockbackFinUtil.damageAddPerJuggle)))) {
+				this.LogILMismatch(il, "damageAddPerJuggle", nameof(KnockbackFinUtil.ModifyDamageInfo));
+				return;
+			}
 
 			cursor.Emit(OpCodes.Ldarg_1);
 			cursor.EmitDelegate(this.ModifyDamage);
@@ -189,18 +194,12 @@ namespace StackFix.Items.Impl {
 				return baseDamage;
 
 			if(attacker == null) {
-#if DEBUG
-				Plugin.Logging.LogWarning("Attacker was null when trying to modify damage.");
-#endif
-
+				Log.WarningIfDebug("Attacker was null when trying to modify damage.");
 				return baseDamage;
 			}
 
 			if(attacker.inventory == null) {
-#if DEBUG
-				Plugin.Logging.LogWarning("Attacker inventory was null when trying to modify damage.");
-#endif
-
+				Log.WarningIfDebug("Attacker inventory was null when trying to modify damage.");
 				return baseDamage;
 			}
 
@@ -218,13 +217,17 @@ namespace StackFix.Items.Impl {
 			//It's probably a vestige of a previous tentative vanilla stacking.
 			//Could probably remove the entire function but let's play it safer and just pass the two read-sites here through delegates.
 
-			if(!cursor.TryGotoNext(MoveType.After, instr => instr.MatchLdsfld(typeof(KnockbackFinUtil), nameof(KnockbackFinUtil.minCooldown))))
-				throw new ILSeekException(il, "minCooldown", nameof(KnockbackFinUtil.GetCooldown));
+			if(!cursor.TryGotoNext(MoveType.After, instr => instr.MatchLdsfld(typeof(KnockbackFinUtil), nameof(KnockbackFinUtil.minCooldown)))) {
+				this.LogILMismatch(il, "minCooldown", nameof(KnockbackFinUtil.GetCooldown));
+				return;
+			}
 
 			Instruction minCooldownIstr = cursor.Prev;
 
-			if(!cursor.TryGotoNext(MoveType.After, instr => instr.MatchLdsfld(typeof(KnockbackFinUtil), nameof(KnockbackFinUtil.maxCooldown))))
-				throw new ILSeekException(il, "maxCooldown", nameof(KnockbackFinUtil.GetCooldown));
+			if(!cursor.TryGotoNext(MoveType.After, instr => instr.MatchLdsfld(typeof(KnockbackFinUtil), nameof(KnockbackFinUtil.maxCooldown)))) {
+				this.LogILMismatch(il, "maxCooldown", nameof(KnockbackFinUtil.GetCooldown));
+				return;
+			}
 
 			cursor.Emit(OpCodes.Ldarg_0);
 			cursor.EmitDelegate(this.ModifyCooldown);

@@ -3,7 +3,6 @@ using BepInEx.Configuration;
 using R2API.Utils;
 using RoR2;
 using StackFix.Compat;
-using StackFix.Exceptions;
 using StackFix.Items;
 using StackFix.Items.Impl;
 using StackFix.Settings;
@@ -25,8 +24,6 @@ namespace StackFix {
 
 		private static Plugin instance;
 		public static Plugin Instance => instance;
-
-		internal static BepInEx.Logging.ManualLogSource Logging => instance.Logger;
 
 		private readonly IItemFix[] ItemFixes = [
 			//White
@@ -51,7 +48,8 @@ namespace StackFix {
 
 			Stopwatch stopwatch = Stopwatch.StartNew();
 
-			this.MeasureAction("Register Settings", this.RegisterSettings);
+			Log.Initialize(this.Logger);
+			this.MeasureActionIfDebug("Register Settings", this.RegisterSettings);
 			this.ListenToExtraEvents();
 
 			this.TryRegisterRiskOfOptionsOnAwake();
@@ -59,29 +57,29 @@ namespace StackFix {
 			ItemCatalog.availability.CallWhenAvailable(this.OnItemAvailability);
 
 			stopwatch.Stop();
-			this.Logger.LogInfo($"{PluginInfo.PLUGIN_NAME} {PluginInfo.PLUGIN_VERSION} loaded in {stopwatch.ElapsedMilliseconds}ms.");
+			Log.Info($"{PluginInfo.PLUGIN_NAME} {PluginInfo.PLUGIN_VERSION} loaded in {stopwatch.ElapsedMilliseconds}ms.");
 		}
 
 		private void OnItemAvailability() {
 			Stopwatch stopwatch = Stopwatch.StartNew();
 
-			this.MeasureAction("Apply Item Fixes", this.TryInitializeItemFixes);
+			this.MeasureActionIfDebug("Apply Item Fixes", this.TryInitializeItemFixes);
 
 			this.TryRegisterRiskOfOptionsOnItemCatalogAvailable();
 
 			stopwatch.Stop();
-			this.Logger.LogInfo($"{PluginInfo.PLUGIN_NAME} {PluginInfo.PLUGIN_VERSION} applied fixes and compatibility in {stopwatch.ElapsedMilliseconds}ms.");
+			Log.Info($"{PluginInfo.PLUGIN_NAME} {PluginInfo.PLUGIN_VERSION} applied fixes and compatibility in {stopwatch.ElapsedMilliseconds}ms.");
 		}
 
 		public void OnDestroy() {
 			Stopwatch stopwatch = Stopwatch.StartNew();
 
-			this.MeasureAction("Unapply Item Fixes", this.TryCleanupItemFixes);
+			this.MeasureActionIfDebug("Unapply Item Fixes", this.TryCleanupItemFixes);
 
 			ModSettings.OnDestroy();
 
 			stopwatch.Stop();
-			this.Logger.LogInfo($"{PluginInfo.PLUGIN_NAME} {PluginInfo.PLUGIN_VERSION} cleaned up fixes and compatibility in {stopwatch.ElapsedMilliseconds}ms.");
+			Log.Info($"{PluginInfo.PLUGIN_NAME} {PluginInfo.PLUGIN_VERSION} cleaned up fixes and compatibility in {stopwatch.ElapsedMilliseconds}ms.");
 
 			SingletonHelper.Unassign(ref instance, this);
 		}
@@ -103,15 +101,12 @@ namespace StackFix {
 			foreach(IItemFix itemFix in this.ItemFixes)
 				try {
 					itemFix.Initialize();
-				} catch(ILSeekException ex) {
-					this.Logger.LogError(ex);
-					this.Logger.LogWarning($"Item fix '{itemFix}' was skipped because of an unresolved IL mismatch.");
 				} catch(MissingMethodException ex) {
-					this.Logger.LogError(ex);
-					this.Logger.LogWarning($"Item fix '{itemFix}' was skipped because of a missing IL method.");
+					Log.Error(ex);
+					Log.Warning($"Item fix '{itemFix}' was skipped because of a missing IL method.");
 				} catch(Exception ex) {
-					this.Logger.LogError(ex);
-					this.Logger.LogWarning($"Failed to initialize item fix '{itemFix}'.");
+					Log.Error(ex);
+					Log.Warning($"Failed to initialize item fix '{itemFix}'.");
 				}
 		}
 
@@ -119,15 +114,12 @@ namespace StackFix {
 			foreach(IItemFix itemFix in this.ItemFixes)
 				try {
 					itemFix.Cleanup();
-				} catch(ILSeekException ex) {
-					this.Logger.LogError(ex);
-					this.Logger.LogWarning($"Item fix '{itemFix}' couldn't be unapplied because of an unresolved IL mismatch. It is highly recommended to restart the game.");
 				} catch(MissingMethodException ex) {
-					this.Logger.LogError(ex);
-					this.Logger.LogWarning($"Item fix '{itemFix}' couldn't be unapplied because of a missing IL method. It is highly recommended to restart the game.");
+					Log.Error(ex);
+					Log.Warning($"Item fix '{itemFix}' couldn't be unapplied because of a missing IL method. It is highly recommended to restart the game.");
 				} catch(Exception ex) {
-					this.Logger.LogError(ex);
-					this.Logger.LogWarning($"Failed to unapply item fix '{itemFix}' due to an unexpected, unknown error. It is highly recommended to restart the game.");
+					Log.Error(ex);
+					Log.Warning($"Failed to unapply item fix '{itemFix}' due to an unexpected, unknown error. It is highly recommended to restart the game.");
 				}
 		}
 
@@ -135,9 +127,7 @@ namespace StackFix {
 			if(!RiskOfOptionsCompat.Installed)
 				return;
 
-#if DEBUG
-			this.Logger.LogDebug("Risk Of Options is installed. Trying to initialize support...");
-#endif
+			Log.Debug("Risk Of Options is installed. Trying to initialize support...");
 
 			try {
 				RiskOfOptionsCompat.SetModDescription(
@@ -148,12 +138,10 @@ namespace StackFix {
 				RiskOfOptionsCompat.AddCheckboxOption(ModSettings.ShowStackingType);
 				RiskOfOptionsCompat.AddTextInputOption(ModSettings.StackingFormat);
 
-#if DEBUG
-				this.Logger.LogDebug("Risk Of Options support partially initialized! Awaiting item catalog availability for the rest...");
-#endif
+				Log.Debug("Risk Of Options support partially initialized! Awaiting item catalog availability for the rest...");
 			} catch(Exception ex) {
-				this.Logger.LogError(ex);
-				this.Logger.LogWarning($"Could not register Risk Of Options settings.");
+				Log.Error(ex);
+				Log.Warning($"Could not register Risk Of Options settings.");
 			}
 		}
 
@@ -161,9 +149,7 @@ namespace StackFix {
 			if(!RiskOfOptionsCompat.Installed)
 				return;
 
-#if DEBUG
-			this.Logger.LogDebug("Risk Of Options is installed. Trying to add remaining settings now that the item catalog is available...");
-#endif
+			Log.Debug("Risk Of Options is installed. Trying to add remaining settings now that the item catalog is available...");
 
 			try {
 				foreach(IItemFix itemFix in this.ItemFixes)
@@ -172,12 +158,10 @@ namespace StackFix {
 
 				RiskOfOptionsCompat.AddChoiceOption(ModSettings.Megumin);
 
-#if DEBUG
-				this.Logger.LogDebug("Risk Of Options support fully initialized!");
-#endif
+				Log.Debug("Risk Of Options support fully initialized!");
 			} catch(Exception ex) {
-				this.Logger.LogError(ex);
-				this.Logger.LogWarning($"Could not register remaining Risk Of Options settings.");
+				Log.Error(ex);
+				Log.Warning($"Could not register remaining Risk Of Options settings.");
 			}
 		}
 
@@ -190,13 +174,13 @@ namespace StackFix {
 				PickupDropTable.RegenerateAll(Run.instance);
 		}
 
-		private void MeasureAction(string name, Action action) {
+		private void MeasureActionIfDebug(string name, Action action) {
 #if DEBUG
 			Stopwatch actionTime = Stopwatch.StartNew();
 			action();
 			actionTime.Stop();
 
-			this.Logger.LogInfo($"Completed action: '{name}', in {actionTime.ElapsedMilliseconds}ms.");
+			Log.Info($"Completed action: '{name}', in {actionTime.ElapsedMilliseconds}ms.");
 #else
 			action();
 #endif

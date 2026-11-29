@@ -7,7 +7,6 @@ using R2API;
 using RoR2;
 using RoR2.Items;
 using StackFix.Compat;
-using StackFix.Exceptions;
 using StackFix.Settings;
 using StackFix.Utils;
 using System;
@@ -136,8 +135,10 @@ namespace StackFix.Items.Impl {
 				MoveType.Before,
 				x => x.MatchLdarg(0),
 				x => x.MatchLdfld<SharedSufferingManager>("_damageSentToPool"),
-				x => x.MatchMul()))
-				throw new ILSeekException(il, "damageSentToPool", nameof(SharedSufferingManager.SendToDamagePool));
+				x => x.MatchMul())) {
+				this.LogILMismatch(il, "damageSentToPool", nameof(SharedSufferingManager.SendToDamagePool));
+				return;
+			}
 
 			//TODO: try not to use remove here
 			cursor.RemoveRange(3);

@@ -5,7 +5,6 @@ using MonoMod.Cil;
 using R2API;
 using RoR2;
 using StackFix.Compat;
-using StackFix.Exceptions;
 using StackFix.Settings;
 using StackFix.Utils;
 using System.Collections.Generic;
@@ -95,17 +94,23 @@ namespace StackFix.Items.Impl {
 			if(!cursor.TryGotoNext(MoveType.After,
 				instr => instr.MatchLdsfld(typeof(DLC2Content.Items), nameof(DLC2Content.Items.ExtraShrineItem)),
 				instr => instr.MatchCallOrCallvirt<Inventory>(nameof(Inventory.GetItemCountEffective)),
-				instr => instr.MatchStloc(out itemCountEffectiveLocalIndex)))
-				throw new ILSeekException(il, "itemCountEffective assignment", nameof(ShrineChanceBehavior.AddShrineStack));
+				instr => instr.MatchStloc(out itemCountEffectiveLocalIndex))) {
+				this.LogILMismatch(il, "itemCountEffective assignment", nameof(ShrineChanceBehavior.AddShrineStack));
+				return;
+			}
 
 			if(!cursor.TryGotoNext(MoveType.Before,
 				instr => instr.MatchLdloc(out _),
 				instr => instr.MatchCallOrCallvirt(typeof(CharacterBody), "get_master"),
-				instr => instr.MatchCallOrCallvirt(typeof(Util).FullName, nameof(Util.CheckRoll))))
-				throw new ILSeekException(il, "CheckRoll call", nameof(ShrineChanceBehavior.AddShrineStack));
+				instr => instr.MatchCallOrCallvirt(typeof(Util).FullName, nameof(Util.CheckRoll)))) {
+				this.LogILMismatch(il, "CheckRoll call", nameof(ShrineChanceBehavior.AddShrineStack));
+				return;
+			}
 
-			if(!cursor.TryGotoPrev(MoveType.After, instr => instr.MatchConvR4()))
-				throw new ILSeekException(il, "jackpot chance f32 conversion", nameof(ShrineChanceBehavior.AddShrineStack));
+			if(!cursor.TryGotoPrev(MoveType.After, instr => instr.MatchConvR4())) {
+				this.LogILMismatch(il, "jackpot chance f32 conversion", nameof(ShrineChanceBehavior.AddShrineStack));
+				return;
+			}
 
 			cursor.Emit(OpCodes.Ldloc, itemCountEffectiveLocalIndex);
 			cursor.EmitDelegate(this.ModifyJackpotChancePercent);

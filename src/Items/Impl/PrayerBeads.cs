@@ -6,7 +6,6 @@ using MonoMod.RuntimeDetour;
 using R2API;
 using RoR2;
 using StackFix.Compat;
-using StackFix.Exceptions;
 using StackFix.Settings;
 using StackFix.Utils;
 using System;
@@ -99,13 +98,17 @@ namespace StackFix.Items.Impl {
 		private void CharacterBody_RecalculateStats_CalculateAppliedBeadStats(ILContext il) {
 			ILCursor cursor = new(il);
 
-			if(!cursor.TryGotoNext(MoveType.After, instr => instr.MatchLdcR4(VANILLA_STATS_BASE)))
-				throw new ILSeekException(il, "vanilla initial bonus stats", $"CharacterBody.{THAT_FUCKING_METHOD_I_HATE}");
+			if(!cursor.TryGotoNext(MoveType.After, instr => instr.MatchLdcR4(VANILLA_STATS_BASE))) {
+				this.LogILMismatch(il, "vanilla initial bonus stats", $"CharacterBody.{THAT_FUCKING_METHOD_I_HATE}");
+				return;
+			}
 
 			Instruction baseStatsInstr = cursor.Prev;
 
-			if(!cursor.TryGotoNext(MoveType.After, instr => instr.MatchLdcR4(VANILLA_STATS_STACK)))
-				throw new ILSeekException(il, "vanilla bonus stats per stack", $"CharacterBody.{THAT_FUCKING_METHOD_I_HATE}");
+			if(!cursor.TryGotoNext(MoveType.After, instr => instr.MatchLdcR4(VANILLA_STATS_STACK))) {
+				this.LogILMismatch(il, "vanilla bonus stats per stack", $"CharacterBody.{THAT_FUCKING_METHOD_I_HATE}");
+				return;
+			}
 
 			cursor.EmitDelegate(this.ModifyStackStats);
 

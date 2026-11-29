@@ -5,7 +5,6 @@ using MonoMod.Cil;
 using R2API;
 using RoR2;
 using StackFix.Compat;
-using StackFix.Exceptions;
 using StackFix.Settings;
 using StackFix.Utils;
 using System;
@@ -145,11 +144,15 @@ namespace StackFix.Items.Impl {
 
 			if(!cursor.TryGotoNext(MoveType.After,
 				instr => instr.MatchLdsfld(typeof(DLC2Content.Items), nameof(DLC2Content.Items.DelayedDamage)),
-				instr => instr.MatchCallOrCallvirt<Inventory>(nameof(Inventory.GetItemCountEffective))))
-				throw new ILSeekException(il, "Warped Echo item count", nameof(HealthComponent.TakeDamageProcess));
+				instr => instr.MatchCallOrCallvirt<Inventory>(nameof(Inventory.GetItemCountEffective)))) {
+				this.LogILMismatch(il, "Warped Echo item count", nameof(HealthComponent.TakeDamageProcess));
+				return;
+			}
 
-			if(!cursor.TryGotoNext(MoveType.After, instr => instr.MatchLdcR4(1f - VANILLA_DAMAGE_REDUCTION_BASE)))
-				throw new ILSeekException(il, "damage reduction multiplier", nameof(HealthComponent.TakeDamageProcess));
+			if(!cursor.TryGotoNext(MoveType.After, instr => instr.MatchLdcR4(1f - VANILLA_DAMAGE_REDUCTION_BASE))) {
+				this.LogILMismatch(il, "damage reduction multiplier", nameof(HealthComponent.TakeDamageProcess));
+				return;
+			}
 
 			cursor.Emit(OpCodes.Ldarg_0);
 			cursor.EmitDelegate(this.ModifyDamageFactor);
@@ -157,8 +160,10 @@ namespace StackFix.Items.Impl {
 			cursor.Index = 0;
 			if(!cursor.TryGotoNext(MoveType.After,
 				instr => instr.MatchCallOrCallvirt<Inventory>(nameof(Inventory.GetItemCountEffective)),
-				instr => instr.MatchAdd()))
-				throw new ILSeekException(il, "damage spread calculation", nameof(HealthComponent.TakeDamageProcess));
+				instr => instr.MatchAdd())) {
+				this.LogILMismatch(il, "damage spread calculation", nameof(HealthComponent.TakeDamageProcess));
+				return;
+			}
 
 			cursor.Emit(OpCodes.Ldarg_0);
 			cursor.EmitDelegate(this.ModifyDamageSpread);
@@ -217,8 +222,10 @@ namespace StackFix.Items.Impl {
 				found = true;
 			}
 
-			if(!found)
-				throw new ILSeekException(il, "delayedDamageRefreshTime", nameof(CharacterBody.UpdateDelayedDamage));
+			if(!found) {
+				this.LogILMismatch(il, "delayedDamageRefreshTime", nameof(CharacterBody.UpdateDelayedDamage));
+				return;
+			}
 		}
 
 		private float ModifyCooldown(float cooldown, CharacterBody body) {
@@ -226,10 +233,7 @@ namespace StackFix.Items.Impl {
 				return cooldown;
 
 			if(body == null) {
-#if DEBUG
-				Plugin.Logging.LogWarning("CharacterBody was null when trying to modify Warped Echo cooldown.");
-#endif
-
+				Log.WarningIfDebug("CharacterBody was null when trying to modify Warped Echo cooldown.");
 				return cooldown;
 			}
 

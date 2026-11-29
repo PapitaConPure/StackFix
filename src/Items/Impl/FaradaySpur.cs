@@ -6,7 +6,6 @@ using R2API;
 using RoR2;
 using RoR2.Items;
 using StackFix.Compat;
-using StackFix.Exceptions;
 using StackFix.Settings;
 using StackFix.Utils;
 using System;
@@ -215,16 +214,20 @@ namespace StackFix.Items.Impl {
 			ILCursor cursor = new(il);
 
 			if(!cursor.TryGotoNext(MoveType.After,
-				instr => instr.MatchLdsfld<JumpDamageStrikeBodyBehavior>(nameof(JumpDamageStrikeBodyBehavior.MoveSpeedVelocityPerCharge))))
-				throw new ILSeekException(il, "MoveSpeedVelocityPerCharge", nameof(CharacterBody.RecalculateStats));
+				instr => instr.MatchLdsfld<JumpDamageStrikeBodyBehavior>(nameof(JumpDamageStrikeBodyBehavior.MoveSpeedVelocityPerCharge)))) {
+				this.LogILMismatch(il, "MoveSpeedVelocityPerCharge", nameof(CharacterBody.RecalculateStats));
+				return;
+			}
 
 			cursor.Emit(OpCodes.Ldarg_0);
 			cursor.EmitDelegate(this.ModifyMoveSpeedPerCharge);
 
 			cursor.Index = 0;
 			if(!cursor.TryGotoNext(MoveType.After,
-				instr => instr.MatchLdsfld<JumpDamageStrikeBodyBehavior>(nameof(JumpDamageStrikeBodyBehavior.JumpVelocityPerCharge))))
-				throw new ILSeekException(il, "JumpVelocityPerCharge", nameof(CharacterBody.RecalculateStats));
+				instr => instr.MatchLdsfld<JumpDamageStrikeBodyBehavior>(nameof(JumpDamageStrikeBodyBehavior.JumpVelocityPerCharge)))) {
+				this.LogILMismatch(il, "JumpVelocityPerCharge", nameof(CharacterBody.RecalculateStats));
+				return;
+			}
 
 			cursor.Emit(OpCodes.Ldarg_0);
 			cursor.EmitDelegate(this.ModifyJumpHeightPerCharge);
@@ -235,18 +238,12 @@ namespace StackFix.Items.Impl {
 				return moveSpeedPerCharge;
 
 			if(body == null) {
-#if DEBUG
-				Plugin.Logging.LogWarning("CharacterBody was null when trying to modify Faraday Spur movement speed per charge.");
-#endif
-
+				Log.WarningIfDebug("CharacterBody was null when trying to modify Faraday Spur movement speed per charge.");
 				return moveSpeedPerCharge;
 			}
 
 			if(body.inventory == null) {
-#if DEBUG
-				Plugin.Logging.LogWarning("CharacterBody inventory was null when trying to modify Faraday Spur movement speed per charge.");
-#endif
-
+				Log.WarningIfDebug("CharacterBody inventory was null when trying to modify Faraday Spur movement speed per charge.");
 				return moveSpeedPerCharge;
 			}
 
@@ -267,18 +264,12 @@ namespace StackFix.Items.Impl {
 				return jumpHeightPerCharge;
 
 			if(body == null) {
-#if DEBUG
-				Plugin.Logging.LogWarning("CharacterBody was null when trying to modify Faraday Spur jump height per charge.");
-#endif
-
+				Log.WarningIfDebug("CharacterBody was null when trying to modify Faraday Spur jump height per charge.");
 				return jumpHeightPerCharge;
 			}
 
 			if(body.inventory == null) {
-#if DEBUG
-				Plugin.Logging.LogWarning("CharacterBody inventory was null when trying to modify Faraday Spur jump height per charge.");
-#endif
-
+				Log.WarningIfDebug("CharacterBody inventory was null when trying to modify Faraday Spur jump height per charge.");
 				return jumpHeightPerCharge;
 			}
 
@@ -297,14 +288,18 @@ namespace StackFix.Items.Impl {
 		private void JumpDamageStrikeBodyBehavior_DischargeEffects(ILContext il) {
 			ILCursor cursor = new(il);
 
-			if(!cursor.TryGotoNext(MoveType.After, instr => instr.MatchLdcR4(VANILLA_DISCHARGE_DAMAGE_BASE)))
-				throw new ILSeekException(il, "base damage", nameof(JumpDamageStrikeBodyBehavior.DischargeEffects));
+			if(!cursor.TryGotoNext(MoveType.After, instr => instr.MatchLdcR4(VANILLA_DISCHARGE_DAMAGE_BASE))) {
+				this.LogILMismatch(il, "base damage", nameof(JumpDamageStrikeBodyBehavior.DischargeEffects));
+				return;
+			}
 
 			Instruction baseDamageInstr = cursor.Prev;
 
 			cursor.Index = 0;
-			if(!cursor.TryGotoNext(MoveType.After, instr => instr.MatchLdcR4(VANILLA_DISCHARGE_DAMAGE_STACK)))
-				throw new ILSeekException(il, "stack damage", nameof(JumpDamageStrikeBodyBehavior.DischargeEffects));
+			if(!cursor.TryGotoNext(MoveType.After, instr => instr.MatchLdcR4(VANILLA_DISCHARGE_DAMAGE_STACK))) {
+				this.LogILMismatch(il, "stack damage", nameof(JumpDamageStrikeBodyBehavior.DischargeEffects));
+				return;
+			}
 
 			cursor.EmitDelegate(this.ModifyStackDamage);
 
@@ -329,8 +324,10 @@ namespace StackFix.Items.Impl {
 		private void JumpDamageStrikeBodyBehavior_GetRadius(ILContext il) {
 			ILCursor cursor = new(il);
 
-			if(!cursor.TryGotoNext(MoveType.After, instr => instr.MatchLdcR4(VANILLA_MAX_CHARGE_DISCHARGE_DISTANCE_STACK)))
-				throw new ILSeekException(il, "stack distance", nameof(JumpDamageStrikeBodyBehavior.GetRadius));
+			if(!cursor.TryGotoNext(MoveType.After, instr => instr.MatchLdcR4(VANILLA_MAX_CHARGE_DISCHARGE_DISTANCE_STACK))) {
+				this.LogILMismatch(il, "stack distance", nameof(JumpDamageStrikeBodyBehavior.GetRadius));
+				return;
+			}
 
 			cursor.EmitDelegate(this.ModifyStackDistance);
 		}

@@ -6,7 +6,6 @@ using R2API;
 using RoR2;
 using RoR2.Items;
 using StackFix.Compat;
-using StackFix.Exceptions;
 using StackFix.Settings;
 using StackFix.Utils;
 using System;
@@ -115,25 +114,33 @@ namespace StackFix.Items.Impl {
 			ILCursor cursor = new(il);
 
 			if(!cursor.TryGotoNext(MoveType.After,
-				instr => instr.MatchCallOrCallvirt<DroneDynamiteBehaviour>(nameof(DroneDynamiteBehaviour.IsEnemyNearby))))
-				throw new ILSeekException(il, "IsEnemyNearby call", nameof(DroneDynamiteBehaviour.FixedUpdate));
+				instr => instr.MatchCallOrCallvirt<DroneDynamiteBehaviour>(nameof(DroneDynamiteBehaviour.IsEnemyNearby)))) {
+				this.LogILMismatch(il, "IsEnemyNearby call", nameof(DroneDynamiteBehaviour.FixedUpdate));
+				return;
+			}
 
 			Instruction isEnemyNearbyCallInstr = cursor.Prev;
 
-			if(!cursor.TryGotoNext(MoveType.After, instr => instr.MatchLdcR4(VANILLA_DAMAGE_BASE)))
-				throw new ILSeekException(il, "base damage", nameof(DroneDynamiteBehaviour.FixedUpdate));
+			if(!cursor.TryGotoNext(MoveType.After, instr => instr.MatchLdcR4(VANILLA_DAMAGE_BASE))) {
+				this.LogILMismatch(il, "base damage", nameof(DroneDynamiteBehaviour.FixedUpdate));
+				return;
+			}
 
 			Instruction baseDamageInstr = cursor.Prev;
 
 			cursor.Goto(isEnemyNearbyCallInstr, MoveType.After);
-			if(!cursor.TryGotoNext(MoveType.After, instr => instr.MatchLdcR4(VANILLA_DAMAGE_STACK)))
-				throw new ILSeekException(il, "stack damage", nameof(DroneDynamiteBehaviour.FixedUpdate));
+			if(!cursor.TryGotoNext(MoveType.After, instr => instr.MatchLdcR4(VANILLA_DAMAGE_STACK))) {
+				this.LogILMismatch(il, "stack damage", nameof(DroneDynamiteBehaviour.FixedUpdate));
+				return;
+			}
 
 			Instruction stackDamageInstr = cursor.Prev;
 
 			cursor.Goto(isEnemyNearbyCallInstr, MoveType.After);
-			if(!cursor.TryGotoNext(MoveType.After, instr => instr.MatchLdcR4(VANILLA_COOLDOWN_BASE)))
-				throw new ILSeekException(il, "cooldown", nameof(DroneDynamiteBehaviour.FixedUpdate));
+			if(!cursor.TryGotoNext(MoveType.After, instr => instr.MatchLdcR4(VANILLA_COOLDOWN_BASE))) {
+				this.LogILMismatch(il, "cooldown", nameof(DroneDynamiteBehaviour.FixedUpdate));
+				return;
+			}
 
 			cursor.Emit(OpCodes.Ldarg_0);
 			cursor.EmitDelegate(this.ModifyCooldown);
@@ -164,10 +171,7 @@ namespace StackFix.Items.Impl {
 				return cooldown;
 
 			if(behavior == null) {
-#if DEBUG
-				Plugin.Logging.LogWarning("DroneDynamiteBehaviour was null when trying to modify Box of Dynamite cooldown.");
-#endif
-
+				Log.WarningIfDebug("DroneDynamiteBehaviour was null when trying to modify Box of Dynamite cooldown.");
 				return cooldown;
 			}
 

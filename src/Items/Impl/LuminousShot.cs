@@ -5,7 +5,6 @@ using MonoMod.Cil;
 using R2API;
 using RoR2;
 using StackFix.Compat;
-using StackFix.Exceptions;
 using StackFix.Settings;
 using StackFix.Utils;
 using System;
@@ -137,14 +136,18 @@ namespace StackFix.Items.Impl {
 
 			if(!cursor.TryGotoNext(MoveType.After,
 				instr => instr.MatchLdsfld(typeof(DLC2Content.Items), nameof(DLC2Content.Items.IncreasePrimaryDamage)),
-				instr => instr.MatchCallOrCallvirt<Inventory>(nameof(Inventory.GetItemCountEffective))))
-				throw new ILSeekException(il, "stack max buff count", nameof(CharacterBody.AddIncreasePrimaryDamageStack));
+				instr => instr.MatchCallOrCallvirt<Inventory>(nameof(Inventory.GetItemCountEffective)))) {
+				this.LogILMismatch(il, "stack max buff count", nameof(CharacterBody.AddIncreasePrimaryDamageStack));
+				return;
+			}
 
 			Instruction itemCountInstr = cursor.Prev;
 
 			if(!cursor.TryGotoPrev(MoveType.After,
-				instr => instr.MatchLdcI4(VANILLA_CHARGES_MAX_BASE - 1)))
-				throw new ILSeekException(il, "base max buff count", nameof(CharacterBody.AddIncreasePrimaryDamageStack));
+				instr => instr.MatchLdcI4(VANILLA_CHARGES_MAX_BASE - 1))) {
+				this.LogILMismatch(il, "base max buff count", nameof(CharacterBody.AddIncreasePrimaryDamageStack));
+				return;
+			}
 
 			cursor.EmitDelegate(this.NullifyBaseMaxCharges);
 
@@ -167,21 +170,27 @@ namespace StackFix.Items.Impl {
 
 			if(!cursor.TryGotoNext(MoveType.After,
 				instr => instr.MatchLdsfld(typeof(DLC2Content.Items), nameof(DLC2Content.Items.IncreasePrimaryDamage)),
-				instr => instr.MatchCallOrCallvirt<Inventory>(nameof(Inventory.GetItemCountEffective))))
-				throw new ILSeekException(il, "item count", nameof(GlobalEventManager.ProcessHitEnemy));
+				instr => instr.MatchCallOrCallvirt<Inventory>(nameof(Inventory.GetItemCountEffective)))) {
+				this.LogILMismatch(il, "item count", nameof(GlobalEventManager.ProcessHitEnemy));
+				return;
+			}
 
 			Instruction itemCountInstr = cursor.Prev;
 
 			if(!cursor.TryGotoNext(MoveType.After,
-				instr => instr.MatchLdcR4(VANILLA_DAMAGE_BASE)))
-				throw new ILSeekException(il, "base damage", nameof(GlobalEventManager.ProcessHitEnemy));
+				instr => instr.MatchLdcR4(VANILLA_DAMAGE_BASE))) {
+				this.LogILMismatch(il, "base damage", nameof(GlobalEventManager.ProcessHitEnemy));
+				return;
+			}
 
 			Instruction baseDamageInstr = cursor.Prev;
 
 			cursor.Goto(itemCountInstr, MoveType.After);
 			if(!cursor.TryGotoNext(MoveType.After,
-				instr => instr.MatchLdcR4(VANILLA_DAMAGE_STACK)))
-				throw new ILSeekException(il, "stack damage", nameof(GlobalEventManager.ProcessHitEnemy));
+				instr => instr.MatchLdcR4(VANILLA_DAMAGE_STACK))) {
+				this.LogILMismatch(il, "stack damage", nameof(GlobalEventManager.ProcessHitEnemy));
+				return;
+			}
 
 			cursor.EmitDelegate(this.ModifyStackDamage);
 
@@ -210,17 +219,23 @@ namespace StackFix.Items.Impl {
 			if(!cursor.TryGotoNext(MoveType.After,
 				instr => instr.MatchLdsfld(typeof(DLC2Content.Items), nameof(DLC2Content.Items.IncreasePrimaryDamage)),
 				instr => instr.MatchCallOrCallvirt<Inventory>(nameof(Inventory.GetItemCountEffective)),
-				instr => instr.MatchStloc(out itemCountEffectiveLocalIndex)))
-				throw new ILSeekException(il, "item count", nameof(CharacterBody.RecalculateStats));
+				instr => instr.MatchStloc(out itemCountEffectiveLocalIndex))) {
+				this.LogILMismatch(il, "item count", nameof(CharacterBody.RecalculateStats));
+				return;
+			}
 
 			if(!cursor.TryGotoNext(MoveType.After,
 				instr => instr.MatchLdloc(itemCountEffectiveLocalIndex),
-				instr => instr.MatchLdcI4(0)))
-				throw new ILSeekException(il, "cooldown reduction logical expression", nameof(CharacterBody.RecalculateStats));
+				instr => instr.MatchLdcI4(0))) {
+				this.LogILMismatch(il, "cooldown reduction logical expression", nameof(CharacterBody.RecalculateStats));
+				return;
+			}
 
 			if(!cursor.TryGotoNext(MoveType.After,
-				instr => instr.MatchLdcR4(1f - VANILLA_COOLDOWN_REDUCTION_BASE)))
-				throw new ILSeekException(il, "base cooldown reduction factor", nameof(CharacterBody.RecalculateStats));
+				instr => instr.MatchLdcR4(1f - VANILLA_COOLDOWN_REDUCTION_BASE))) {
+				this.LogILMismatch(il, "base cooldown reduction factor", nameof(CharacterBody.RecalculateStats));
+				return;
+			}
 
 			cursor.Emit(OpCodes.Ldloc, itemCountEffectiveLocalIndex);
 			cursor.EmitDelegate(this.ModifyCooldownFactor);

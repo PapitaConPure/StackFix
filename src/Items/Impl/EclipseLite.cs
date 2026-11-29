@@ -5,7 +5,6 @@ using MonoMod.Cil;
 using R2API;
 using RoR2;
 using StackFix.Compat;
-using StackFix.Exceptions;
 using StackFix.Settings;
 using StackFix.Utils;
 using System.Collections.Generic;
@@ -88,17 +87,23 @@ namespace StackFix.Items.Impl {
 
 			if(!cursor.TryGotoNext(MoveType.After,
 				instr => instr.MatchLdsfld(typeof(DLC3Content.Items), nameof(DLC3Content.Items.BarrierOnCooldown)),
-				instr => instr.MatchCallOrCallvirt<Inventory>(nameof(Inventory.GetItemCountEffective))))
-				throw new ILSeekException(il, "Eclipse Lite item count", nameof(CharacterBody.OnSkillCooldown));
+				instr => instr.MatchCallOrCallvirt<Inventory>(nameof(Inventory.GetItemCountEffective)))) {
+				this.LogILMismatch(il, "Eclipse Lite item count", nameof(CharacterBody.OnSkillCooldown));
+				return;
+			}
 
-			if(!cursor.TryGotoNext(MoveType.After, instr => instr.MatchLdcR4(VANILLA_BARRIER_BASE)))
-				throw new ILSeekException(il, "base barrier", nameof(CharacterBody.OnSkillCooldown));
+			if(!cursor.TryGotoNext(MoveType.After, instr => instr.MatchLdcR4(VANILLA_BARRIER_BASE))) {
+				this.LogILMismatch(il, "base barrier", nameof(CharacterBody.OnSkillCooldown));
+				return;
+			}
 
 			Instruction baseBarrierInstr = cursor.Prev;
 
 			cursor.Index = 0;
-			if(!cursor.TryGotoNext(MoveType.After, instr => instr.MatchLdcR4(VANILLA_BARRIER_STACK)))
-				throw new ILSeekException(il, "stack barrier", nameof(CharacterBody.OnSkillCooldown));
+			if(!cursor.TryGotoNext(MoveType.After, instr => instr.MatchLdcR4(VANILLA_BARRIER_STACK))) {
+				this.LogILMismatch(il, "stack barrier", nameof(CharacterBody.OnSkillCooldown));
+				return;
+			}
 
 			cursor.EmitDelegate(this.NullifyVanillaStackBarrierFactor);
 
@@ -112,18 +117,12 @@ namespace StackFix.Items.Impl {
 				return baseBarrierFactor;
 
 			if(body == null) {
-#if DEBUG
-				Plugin.Logging.LogWarning("CharacterBody was null when trying to modify Eclipse Lite initial barrier factor.");
-#endif
-
+				Log.WarningIfDebug("CharacterBody was null when trying to modify Eclipse Lite initial barrier factor.");
 				return baseBarrierFactor;
 			}
 
 			if(body.inventory == null) {
-#if DEBUG
-				Plugin.Logging.LogWarning("CharacterBody inventory was null when trying to modify Eclipse Lite initial barrier factor.");
-#endif
-
+				Log.WarningIfDebug("CharacterBody inventory was null when trying to modify Eclipse Lite initial barrier factor.");
 				return baseBarrierFactor;
 			}
 

@@ -5,7 +5,6 @@ using MonoMod.Cil;
 using R2API;
 using RoR2;
 using StackFix.Compat;
-using StackFix.Exceptions;
 using StackFix.Settings;
 using StackFix.Utils;
 using System.Collections.Generic;
@@ -99,19 +98,25 @@ namespace StackFix.Items.Impl {
 
 			if(!cursor.TryGotoNext(MoveType.After,
 				instr => instr.MatchLdsfld(typeof(DLC2Content.Buffs), nameof(DLC2Content.Buffs.AttackSpeedPerNearbyAllyOrEnemyBuff)),
-				instr => instr.MatchCallOrCallvirt<CharacterBody>(nameof(CharacterBody.GetBuffCount))))
-				throw new ILSeekException(il, "GetBuffCount(AttackSpeedPerNearbyAllyOrEnemyBuff)", nameof(CharacterBody.RecalculateStats));
+				instr => instr.MatchCallOrCallvirt<CharacterBody>(nameof(CharacterBody.GetBuffCount)))) {
+				this.LogILMismatch(il, "GetBuffCount(AttackSpeedPerNearbyAllyOrEnemyBuff)", nameof(CharacterBody.RecalculateStats));
+				return;
+			}
 
 			int buffPos = cursor.Index;
 
-			if(!cursor.TryGotoNext(MoveType.After, instr => instr.MatchLdcR4(VANILLA_ATTACK_SPEED_BASE)))
-				throw new ILSeekException(il, "initial attack speed", nameof(CharacterBody.RecalculateStats));
+			if(!cursor.TryGotoNext(MoveType.After, instr => instr.MatchLdcR4(VANILLA_ATTACK_SPEED_BASE))) {
+				this.LogILMismatch(il, "initial attack speed", nameof(CharacterBody.RecalculateStats));
+				return;
+			}
 
 			Instruction initialValueInstr = cursor.Prev;
 
 			cursor.Index = buffPos;
-			if(!cursor.TryGotoNext(MoveType.After, instr => instr.MatchLdcR4(VANILLA_ATTACK_SPEED_STACK)))
-				throw new ILSeekException(il, "attack speed per stack", nameof(CharacterBody.RecalculateStats));
+			if(!cursor.TryGotoNext(MoveType.After, instr => instr.MatchLdcR4(VANILLA_ATTACK_SPEED_STACK))) {
+				this.LogILMismatch(il, "attack speed per stack", nameof(CharacterBody.RecalculateStats));
+				return;
+			}
 
 			cursor.EmitDelegate(this.ModifyStackAttackSpeed);
 
@@ -139,8 +144,10 @@ namespace StackFix.Items.Impl {
 			if(!cursor.TryGotoNext(MoveType.After,
 				instr => instr.MatchLdcI4(VANILLA_CHARACTER_COUNT_MAX_BASE - 1), //Starts at a - 1 and adds x (not x - 1)
 				instr => instr.MatchLdarg(1),
-				instr => instr.MatchAdd()))
-				throw new ILSeekException(il, "max character count", nameof(AttackSpeedPerNearbyCollider.UpdateValues));
+				instr => instr.MatchAdd())) {
+				this.LogILMismatch(il, "max character count", nameof(AttackSpeedPerNearbyCollider.UpdateValues));
+				return;
+			}
 
 			cursor.Emit(OpCodes.Ldarg_1);
 			cursor.EmitDelegate(this.ModifyCharacterCountMax);

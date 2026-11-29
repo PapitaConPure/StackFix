@@ -5,7 +5,6 @@ using MonoMod.Cil;
 using R2API;
 using RoR2;
 using StackFix.Compat;
-using StackFix.Exceptions;
 using StackFix.Settings;
 using StackFix.Utils;
 using System.Collections.Generic;
@@ -103,14 +102,18 @@ namespace StackFix.Items.Impl {
 		private void CharacterBody_GetIncreasedDamageFromMultiKillBuffsForCharacter(ILContext il) {
 			ILCursor cursor = new(il);
 
-			if(!cursor.TryGotoNext(MoveType.After, instr => instr.MatchLdcR4(VANILLA_DAMAGE_BASE)))
-				throw new ILSeekException(il, "base damage", nameof(CharacterBody.GetIncreasedDamageFromMultiKillBuffsForCharacter));
+			if(!cursor.TryGotoNext(MoveType.After, instr => instr.MatchLdcR4(VANILLA_DAMAGE_BASE))) {
+				this.LogILMismatch(il, "base damage", nameof(CharacterBody.GetIncreasedDamageFromMultiKillBuffsForCharacter));
+				return;
+			}
 
 			Instruction baseDamageInstr = cursor.Prev;
 
 			cursor.Index = 0;
-			if(!cursor.TryGotoNext(MoveType.After, instr => instr.MatchLdcR4(VANILLA_DAMAGE_STACK)))
-				throw new ILSeekException(il, "stack damage", nameof(CharacterBody.GetIncreasedDamageFromMultiKillBuffsForCharacter));
+			if(!cursor.TryGotoNext(MoveType.After, instr => instr.MatchLdcR4(VANILLA_DAMAGE_STACK))) {
+				this.LogILMismatch(il, "stack damage", nameof(CharacterBody.GetIncreasedDamageFromMultiKillBuffsForCharacter));
+				return;
+			}
 
 			cursor.EmitDelegate(this.ModifyStackDamage);
 
@@ -135,14 +138,18 @@ namespace StackFix.Items.Impl {
 		private void CharacterBody_GetMaxIncreasedDamageMultiKillBuffsForCharacter(ILContext il) {
 			ILCursor cursor = new(il);
 
-			if(!cursor.TryGotoNext(MoveType.After, instr => instr.MatchLdcR4(VANILLA_COMBO_MAX_BASE)))
-				throw new ILSeekException(il, "base max combo", nameof(CharacterBody.GetMaxIncreasedDamageMultiKillBuffsForCharacter));
+			if(!cursor.TryGotoNext(MoveType.After, instr => instr.MatchLdcR4(VANILLA_COMBO_MAX_BASE))) {
+				this.LogILMismatch(il, "base max combo", nameof(CharacterBody.GetMaxIncreasedDamageMultiKillBuffsForCharacter));
+				return;
+			}
 
 			Instruction baseComboInstr = cursor.Prev;
 
 			cursor.Index = 0;
-			if(!cursor.TryGotoNext(MoveType.After, instr => instr.MatchLdcR4(VANILLA_COMBO_MAX_STACK)))
-				throw new ILSeekException(il, "stack max combo", nameof(CharacterBody.GetMaxIncreasedDamageMultiKillBuffsForCharacter));
+			if(!cursor.TryGotoNext(MoveType.After, instr => instr.MatchLdcR4(VANILLA_COMBO_MAX_STACK))) {
+				this.LogILMismatch(il, "stack max combo", nameof(CharacterBody.GetMaxIncreasedDamageMultiKillBuffsForCharacter));
+				return;
+			}
 
 			cursor.EmitDelegate(this.ModifyStackMaxCombo);
 

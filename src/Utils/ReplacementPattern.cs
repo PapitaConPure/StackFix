@@ -48,7 +48,7 @@ namespace StackFix.Utils {
 			int lastReplacementEndIndex = 0;
 			foreach(ReplacementPattern replacementPattern in patterns) {
 				if(lastReplacementEndIndex >= originalDescription.Length) {
-					Plugin.Logging.LogWarning("Couldn't apply all StackFix pattern replacements before reaching the end of the quality-tiered item description.");
+					Log.Warning("Couldn't apply all StackFix pattern replacements before reaching the end of the quality-tiered item description.");
 					break;
 				}
 
@@ -60,7 +60,7 @@ namespace StackFix.Utils {
 				MatchResult match = pattern.Match(originalDescription, lastReplacementEndIndex);
 
 				if(!match.Success) {
-					Plugin.Logging.LogWarning($"Couldn't match {pattern} from string index {lastReplacementEndIndex}, to apply StackFix replacement.");
+					Log.Warning($"Couldn't match {pattern} from string index {lastReplacementEndIndex}, to apply StackFix replacement.");
 					continue;
 				}
 
@@ -72,9 +72,7 @@ namespace StackFix.Utils {
 
 				lastReplacementEndIndex = match.Index + match.Length;
 
-#if DEBUG
-				Plugin.Logging.LogDebug($"Matched {pattern} and appended to final string:\n\"{previous}\"\n\"{replacement}\"");
-#endif
+				Log.Debug($"Matched {pattern} and appended to final string:\n\"{previous}\"\n\"{replacement}\"");
 			}
 
 			if(lastReplacementEndIndex < originalDescription.Length) {

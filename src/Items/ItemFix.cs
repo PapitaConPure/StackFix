@@ -1,12 +1,16 @@
 ﻿using BepInEx;
 using BepInEx.Configuration;
+using BepInEx.Logging;
 using ConfigEntryExt;
+using MonoMod.Cil;
 using R2API;
 using RoR2;
 using StackFix.Compat;
+using StackFix.Utils;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 
 namespace StackFix.Items {
 	internal abstract class ItemFix: IItemFix, IDisposable {
@@ -34,6 +38,8 @@ namespace StackFix.Items {
 		private readonly List<IConfigEntryChangeObserver> itemFixConfigEntries = [];
 		private readonly List<LanguageAPI.LanguageOverlay> descriptionOverlays = [];
 
+		public string Name => this.GetType().Name;
+
 		public abstract ItemDef ItemDef { get; }
 
 		public ConfigEntry<bool> FixEnabled { get; protected set; }
@@ -48,17 +54,12 @@ namespace StackFix.Items {
 			if(this.Initialized)
 				return;
 
-#if DEBUG
-			string name = this.GetType().Name;
-			Plugin.Logging.LogDebug($"Listening to general Plugin events from fix '{name}'...");
-#endif
+			Log.Debug($"Listening to general Plugin events from fix '{this.Name}'...");
 			Plugin.Enabled.SettingChanged          += this.ConfigEntry_SettingChanged;
 			Plugin.ShowStackingType.SettingChanged += this.ConfigEntry_SettingChanged;
 			Plugin.StackingFormat.SettingChanged   += this.ConfigEntry_SettingChanged;
 
-#if DEBUG
-			Plugin.Logging.LogDebug($"Registering fix '{name}' config entries...");
-#endif
+			Log.Debug($"Registering fix '{this.Name}' config entries...");
 			foreach(IConfigEntryChangeObserver configEntry in this.itemFixConfigEntries)
 				configEntry.ObserveConfigEntryChanged(this.ConfigEntry_SettingChanged);
 
@@ -78,17 +79,12 @@ namespace StackFix.Items {
 
 			this.Initialized = false;
 
-#if DEBUG
-			string name = this.GetType().Name;
-			Plugin.Logging.LogDebug($"Unsubscribing fix '{name}' from general Plugin events...");
-#endif
+			Log.Debug($"Unsubscribing fix '{this.Name}' from general Plugin events...");
 			Plugin.Enabled.SettingChanged          -= this.ConfigEntry_SettingChanged;
 			Plugin.ShowStackingType.SettingChanged -= this.ConfigEntry_SettingChanged;
 			Plugin.StackingFormat.SettingChanged   -= this.ConfigEntry_SettingChanged;
 
-#if DEBUG
-			Plugin.Logging.LogDebug($"Unregistering fix '{name}' config entries...");
-#endif
+			Log.Debug($"Unregistering fix '{this.Name}' config entries...");
 			foreach(IConfigEntryChangeObserver configEntry in this.itemFixConfigEntries)
 				configEntry.UnobserveConfigEntryChanged(this.ConfigEntry_SettingChanged);
 
@@ -108,38 +104,27 @@ namespace StackFix.Items {
 				return;
 
 			try {
-#if DEBUG
-				string name = this.GetType().Name;
-				Plugin.Logging.LogDebug($"Applying fix '{name}' hooks...");
-#endif
+				Log.Debug($"Applying fix '{this.Name}' hooks...");
 				this.ApplyHooks();
 
-#if DEBUG
-				Plugin.Logging.LogDebug($"Applying fix '{name}' description overlays...");
-#endif
+				Log.Debug($"Applying fix '{this.Name}' description overlays...");
 				this.ApplyDescriptionOverlays();
 
-#if DEBUG
-				Plugin.Logging.LogDebug($"Applying fix '{name}' extras...");
-#endif
+				Log.Debug($"Applying fix '{this.Name}' extras...");
 				this.ApplyExtras();
 
 				if(LookingGlassCompat.Installed) {
-#if DEBUG
-					Plugin.Logging.LogDebug($"Registering LookingGlass stats for '{name}', as it is installed...");
-#endif
+					Log.Debug($"Registering LookingGlass stats for '{this.Name}', as it is installed...");
 					this.RegisterLookingGlassStats();
 				}
 
-#if DEBUG
-				Plugin.Logging.LogDebug($"Fix '{name}' has been applied.");
-#endif
+				Log.Debug($"Fix '{this.Name}' has been applied.");
 				this.Applied = true;
 			} catch {
 				try {
 					this.InnerUnapplyFix();
 				} catch(Exception ex) {
-					Plugin.Logging.LogError(ex);
+					Log.Error(ex);
 				}
 				throw;
 			}
@@ -153,35 +138,21 @@ namespace StackFix.Items {
 		}
 
 		private void InnerUnapplyFix() {
-#if DEBUG
-			string name = this.GetType().Name;
-#endif
-
 			if(LookingGlassCompat.Installed) {
-#if DEBUG
-				Plugin.Logging.LogDebug($"Unregistering LookingGlass stats for fix '{name}', as it is installed...");
-#endif
+				Log.Debug($"Unregistering LookingGlass stats for fix '{this.Name}', as it is installed...");
 				this.UnregisterLookingGlassStats();
 			}
 
-#if DEBUG
-			Plugin.Logging.LogDebug($"Unapplying fix '{name}' extras...");
-#endif
+			Log.Debug($"Unapplying fix '{this.Name}' extras...");
 			this.TryUnapplyExtras();
 
-#if DEBUG
-			Plugin.Logging.LogDebug($"Unapplying fix '{name}' description overlays...");
-#endif
+			Log.Debug($"Unapplying fix '{this.Name}' description overlays...");
 			this.UnapplyDescriptionOverlays();
 
-#if DEBUG
-			Plugin.Logging.LogDebug($"Unapplying fix '{name}' hooks...");
-#endif
+			Log.Debug($"Unapplying fix '{this.Name}' hooks...");
 			this.UnapplyHooks();
 
-#if DEBUG
-			Plugin.Logging.LogDebug($"Fix '{name}' has been unapplied.");
-#endif
+			Log.Debug($"Fix '{this.Name}' has been unapplied.");
 			this.Applied = false;
 		}
 
@@ -195,7 +166,7 @@ namespace StackFix.Items {
 				try {
 					extraFix.Unapply();
 				} catch(Exception ex) {
-					Plugin.Logging.LogError(ex);
+					Log.Error(ex);
 				}
 		}
 
@@ -247,6 +218,13 @@ namespace StackFix.Items {
 
 		public void Dispose() {
 			this.Cleanup();
+		}
+
+		protected void LogILMismatch(ILContext il, string expectedDescription, string methodName) {
+			Log.Error($"Item fix '{this.Name}' will be skipped because it failed to match {expectedDescription} IL in {methodName}." +
+				$"\n===" +
+				$"\n{il}" +
+				$"\n===");
 		}
 	}
 }

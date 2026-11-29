@@ -23,9 +23,7 @@ namespace StackFix.Compat {
 		/// <param name="patterns">Replacement patterns in the correct order.</param>
 		[MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
 		public static List<LanguageAPI.LanguageOverlay> ApplyQualityDescriptionOverlays(ItemDef itemDef, ReplacementPattern[] patterns) {
-#if DEBUG
-			Plugin.Logging.LogDebug($"Applying pattern-based ItemQualities descriptions for item: {itemDef.name}");
-#endif
+			Log.Debug($"Applying pattern-based ItemQualities descriptions for item: {itemDef.name}");
 
 			string itemDefName = itemDef.name.ToUpper();
 			List<LanguageAPI.LanguageOverlay> overlays = [];
@@ -34,16 +32,10 @@ namespace StackFix.Compat {
 				string qualityTierName = qualityTier.ToString().ToUpper();
 				string qualityToken = $"ITEM_{itemDefName}_{qualityTierName}_DESC";
 				string qualityDescription = SaveOrRestoreVanillaDescription(qualityToken);
-
-#if DEBUG
-				Plugin.Logging.LogDebug($"qualityDescription = {qualityDescription}");
-#endif
+				Log.Debug($"qualityDescription = {qualityDescription}");
 
 				string finalDescription = ReplacementPattern.ApplyOrdered(qualityDescription, patterns);
-
-#if DEBUG
-				Plugin.Logging.LogDebug($"finalDescription = {finalDescription}");
-#endif
+				Log.Debug($"finalDescription = {finalDescription}");
 
 				overlays.Add(LanguageAPI.AddOverlay(qualityToken, finalDescription));
 			}
@@ -86,10 +78,7 @@ namespace StackFix.Compat {
 			bool descriptionExists = vanillaDescriptions.TryGetValue(qualityToken, out string restoredDescription);
 
 			if(descriptionExists) {
-#if DEBUG
-				Plugin.Logging.LogDebug($"Restored original ItemQualities description for token: {qualityToken}");
-#endif
-
+				Log.Debug($"Restored original ItemQualities description for token: {qualityToken}");
 				return restoredDescription;
 			}
 
@@ -99,10 +88,7 @@ namespace StackFix.Compat {
 
 			vanillaDescriptions.Add(qualityToken, vanillaDescription);
 
-#if DEBUG
-			Plugin.Logging.LogDebug($"Stored original ItemQualities description for token: '{qualityToken}'");
-#endif
-
+			Log.Debug($"Stored original ItemQualities description for token: '{qualityToken}'");
 			return vanillaDescription;
 		}
 	}

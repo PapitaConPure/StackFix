@@ -5,7 +5,6 @@ using MonoMod.Cil;
 using R2API;
 using RoR2;
 using StackFix.Compat;
-using StackFix.Exceptions;
 using StackFix.Settings;
 using StackFix.Utils;
 using System.Collections.Generic;
@@ -100,23 +99,30 @@ namespace StackFix.Items.Impl {
 			if(!cursor.TryGotoNext(MoveType.After,
 				instr => instr.MatchLdsfld(typeof(DLC2Content.Items), nameof(DLC2Content.Items.ItemDropChanceOnKill)),
 				instr => instr.MatchCallOrCallvirt<Inventory>(nameof(Inventory.GetItemCountEffective)),
-				instr => instr.MatchStloc(out itemCountEffectiveLocalIndex)))
-				throw new ILSeekException(il, "itemCountEffective assignment", "GlobalEventManager.OnCharacterDeath");
+				instr => instr.MatchStloc(out itemCountEffectiveLocalIndex))) {
+				this.LogILMismatch(il, "itemCountEffective assignment", "GlobalEventManager.OnCharacterDeath");
+				return;
+			}
 
-			if(!cursor.TryGotoNext(MoveType.After,
-				instr => instr.MatchCallOrCallvirt<CharacterBody>("get_isElite")))
-				throw new ILSeekException(il, "isElite call", "GlobalEventManager.OnCharacterDeath");
+			if(!cursor.TryGotoNext(MoveType.After, instr => instr.MatchCallOrCallvirt<CharacterBody>("get_isElite"))) {
+				this.LogILMismatch(il, "isElite call", "GlobalEventManager.OnCharacterDeath");
+				return;
+			}
 
 			Instruction isEliteInstr = cursor.Prev;
 
-			if(!cursor.TryGotoNext(MoveType.After, instr => instr.MatchLdcR4(VANILLA_CHANCE_BASE_PERCENT)))
-				throw new ILSeekException(il, "base elite drop chance", "GlobalEventManager.OnCharacterDeath");
+			if(!cursor.TryGotoNext(MoveType.After, instr => instr.MatchLdcR4(VANILLA_CHANCE_BASE_PERCENT))) {
+				this.LogILMismatch(il, "base elite drop chance", "GlobalEventManager.OnCharacterDeath");
+				return;
+			}
 
 			Instruction chanceBaseInstr = cursor.Prev;
 
 			cursor.Goto(isEliteInstr, MoveType.After);
-			if(!cursor.TryGotoNext(MoveType.After, instr => instr.MatchLdcR4(VANILLA_CHANCE_STACK_PERCENT)))
-				throw new ILSeekException(il, "stack elite drop chance", "GlobalEventManager.OnCharacterDeath");
+			if(!cursor.TryGotoNext(MoveType.After, instr => instr.MatchLdcR4(VANILLA_CHANCE_STACK_PERCENT))) {
+				this.LogILMismatch(il, "stack elite drop chance", "GlobalEventManager.OnCharacterDeath");
+				return;
+			}
 
 			cursor.EmitDelegate(this.NullifyVanillaStackEliteDropChancePercent);
 

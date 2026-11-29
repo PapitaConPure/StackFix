@@ -6,6 +6,7 @@ using RiskOfOptions.Options;
 using RiskOfOptions.OptionConfigs;
 using ConfigEntryExt;
 using System.Collections.Generic;
+using StackFix.Utils;
 
 namespace StackFix.Compat {
 	internal static class RiskOfOptionsCompat {
@@ -38,7 +39,7 @@ namespace StackFix.Compat {
 		[MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
 		public static void AddCheckboxOption(ConfigEntryExt<bool> entry, AddCheckboxOptionConfig config = null) {
 			if(HasOption(entry)) {
-				Plugin.Logging.LogWarning($"Entry '{entry.Section}::{entry.Name}' was already registered in Risk Of Options.");
+				Log.Warning($"Entry '{entry.Section}::{entry.Name}' was already registered in Risk Of Options.");
 				return;
 			}
 
@@ -65,7 +66,7 @@ namespace StackFix.Compat {
 		[MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
 		public static void AddTextInputOption(ConfigEntryExt<string> entry, AddTextInputOptionConfig config = null) {
 			if(HasOption(entry)) {
-				Plugin.Logging.LogWarning($"Entry '{entry.Section}::{entry.Name}' was already registered in Risk Of Options.");
+				Log.Warning($"Entry '{entry.Section}::{entry.Name}' was already registered in Risk Of Options.");
 				return;
 			}
 
@@ -92,7 +93,7 @@ namespace StackFix.Compat {
 			ConfigEntryExt<int> entry,
 			AddIntSliderOptionConfig config = null) {
 			if(HasOption(entry)) {
-				Plugin.Logging.LogWarning($"Entry '{entry.Section}::{entry.Name}' was already registered in Risk Of Options.");
+				Log.Warning($"Entry '{entry.Section}::{entry.Name}' was already registered in Risk Of Options.");
 				return;
 			}
 
@@ -118,7 +119,7 @@ namespace StackFix.Compat {
 			ConfigEntryExt<float> entry,
 			AddFloatSliderOptionConfig config = null) {
 			if(HasOption(entry)) {
-				Plugin.Logging.LogWarning($"Entry '{entry.Section}::{entry.Name}' was already registered in Risk Of Options.");
+				Log.Warning($"Entry '{entry.Section}::{entry.Name}' was already registered in Risk Of Options.");
 				return;
 			}
 
@@ -152,7 +153,7 @@ namespace StackFix.Compat {
 
 		public static void AddChoiceOption<TEnum>(ConfigEntryExt<TEnum> entry, AddChoiceOptionConfig config = null) where TEnum : struct, Enum {
 			if(HasOption(entry)) {
-				Plugin.Logging.LogWarning($"Entry '{entry.Section}::{entry.Name}' was already registered in Risk Of Options.");
+				Log.Warning($"Entry '{entry.Section}::{entry.Name}' was already registered in Risk Of Options.");
 				return;
 			}
 

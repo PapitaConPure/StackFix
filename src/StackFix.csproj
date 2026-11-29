@@ -68,6 +68,10 @@
 		<EmbeddedResource Include="Assets\icon.png" LogicalName="StackFix.icon.png" />
 	</ItemGroup>
 
+	<ItemGroup>
+	  <Folder Include="Exceptions\" />
+	</ItemGroup>
+
 	<Target Name="SetPluginVersion" BeforeTargets="AddGeneratedFile" DependsOnTargets="MinVer">
 		<PropertyGroup>
 			<PlainVersion>$(MinVerMajor).$(MinVerMinor).$(MinVerPatch)</PlainVersion>
