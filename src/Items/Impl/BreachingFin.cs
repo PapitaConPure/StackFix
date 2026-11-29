@@ -55,7 +55,7 @@ namespace StackFix.Items.Impl {
 			RiskOfOptionsCompat.AddSliderOption(ModSettings.BreachingFinCooldownCap, new(Suffix: "s"));
 		}
 
-		public override void RegisterLookingGlassStats() {
+		protected override void RegisterLookingGlassStats() {
 			int airLaunchesBase() => this.Enabled ? this.airLaunchesBase.Value : VANILLA_AIRBORNE_LAUNCHES_BASE;
 			int airLaunchesStack() => this.Enabled ? this.airLaunchesStack.Value : VANILLA_AIRBORNE_LAUNCHES_STACK;
 

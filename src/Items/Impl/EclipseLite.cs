@@ -35,7 +35,7 @@ namespace StackFix.Items.Impl {
 			RiskOfOptionsCompat.AddChoiceOption(ModSettings.EclipseLiteBarrierStackType);
 		}
 
-		public override void RegisterLookingGlassStats() {
+		protected override void RegisterLookingGlassStats() {
 			float barrierBase() => this.Enabled ? this.barrierBase.Value * 0.01f : VANILLA_BARRIER_BASE;
 			float barrierStack() => this.Enabled ? this.barrierStack.Value * 0.01f : VANILLA_BARRIER_STACK;
 			ModSettings.EclipseLiteBarrierStacking barrierStackType()

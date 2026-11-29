@@ -106,7 +106,7 @@ namespace StackFix.Items.Impl {
 			RiskOfOptionsCompat.AddChoiceOption(ModSettings.FaradaySpurSelectedCategory);
 		}
 
-		public override void RegisterLookingGlassStats() {
+		protected override void RegisterLookingGlassStats() {
 			float moveSpeedBase() => this.Enabled ? this.moveSpeedBase.Value * 0.01f : VANILLA_MAX_CHARGE_MOVE_SPEED_BASE;
 			float moveSpeedStack() => this.Enabled ? this.moveSpeedStack.Value * 0.01f : 0f;
 

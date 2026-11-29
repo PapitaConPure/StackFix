@@ -41,7 +41,7 @@ namespace StackFix.Items.Impl {
 			RiskOfOptionsCompat.AddSliderOption(ModSettings.PrayerBeadsStatsStack, new(Prefix: "+", Suffix: "%"));
 		}
 
-		public override void RegisterLookingGlassStats() {
+		protected override void RegisterLookingGlassStats() {
 			float statsBasePercent() => this.Enabled ? this.statsBase.Value * 0.01f : VANILLA_STATS_BASE;
 			float statsStackPercent() => this.Enabled ? this.statsStack.Value * 0.01f : VANILLA_STATS_STACK;
 

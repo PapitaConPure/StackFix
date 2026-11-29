@@ -68,17 +68,20 @@ namespace StackFix {
 			this.MeasureAction("Apply Item Fixes", this.TryInitializeItemFixes);
 
 			this.TryRegisterRiskOfOptionsOnItemCatalogAvailable();
-			this.TryRegisterLookingGlass();
 
 			stopwatch.Stop();
 			this.Logger.LogInfo($"{PluginInfo.PLUGIN_NAME} {PluginInfo.PLUGIN_VERSION} applied fixes and compatibility in {stopwatch.ElapsedMilliseconds}ms.");
 		}
 
 		public void OnDestroy() {
-			this.TryUnregisterLookingGlass();
+			Stopwatch stopwatch = Stopwatch.StartNew();
+
 			this.MeasureAction("Unapply Item Fixes", this.TryCleanupItemFixes);
 
 			ModSettings.OnDestroy();
+
+			stopwatch.Stop();
+			this.Logger.LogInfo($"{PluginInfo.PLUGIN_NAME} {PluginInfo.PLUGIN_VERSION} cleaned up fixes and compatibility in {stopwatch.ElapsedMilliseconds}ms.");
 
 			SingletonHelper.Unassign(ref instance, this);
 		}
@@ -178,50 +181,6 @@ namespace StackFix {
 			} catch(Exception ex) {
 				this.Logger.LogError(ex);
 				this.Logger.LogWarning($"Could not register remaining Risk Of Options settings.");
-			}
-		}
-
-		private void TryRegisterLookingGlass() {
-			if(!LookingGlassCompat.Installed)
-				return;
-
-#if DEBUG
-			this.Logger.LogDebug("LookingGlass is installed. Trying to initialize support...");
-#endif
-
-			try {
-				foreach(IItemFix itemFix in this.ItemFixes)
-					if(itemFix.Applied)
-						itemFix.RegisterLookingGlassStats();
-
-#if DEBUG
-				this.Logger.LogDebug("LookingGlass support initialized!");
-#endif
-			} catch(Exception ex) {
-				this.Logger.LogError(ex);
-				this.Logger.LogWarning($"Could not initialize LookingGlass support.");
-			}
-		}
-
-		private void TryUnregisterLookingGlass() {
-			if(!LookingGlassCompat.Installed)
-				return;
-
-#if DEBUG
-			this.Logger.LogDebug("LookingGlass is installed. Trying to terminate LookingGlass support...");
-#endif
-
-			try {
-				foreach(IItemFix itemFix in this.ItemFixes)
-					if(itemFix.Applied)
-						itemFix.UnregisterLookingGlassStats();
-
-#if DEBUG
-				this.Logger.LogDebug("LookingGlass support terminated.");
-#endif
-			} catch(Exception ex) {
-				this.Logger.LogError(ex);
-				this.Logger.LogWarning($"Could not terminate LookingGlass support. It is highly recommended to restart the game.");
 			}
 		}
 

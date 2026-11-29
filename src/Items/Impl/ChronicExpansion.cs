@@ -41,7 +41,7 @@ namespace StackFix.Items.Impl {
 			RiskOfOptionsCompat.AddSliderOption(ModSettings.ChronicExpansionComboMaxStack, new(Prefix: "+"));
 		}
 
-		public override void RegisterLookingGlassStats() {
+		protected override void RegisterLookingGlassStats() {
 			float damageBase() => this.Enabled ? this.damageBase.Value * 0.01f : VANILLA_DAMAGE_BASE;
 			float damageStack() => this.Enabled ? this.damageStack.Value * 0.01f : VANILLA_DAMAGE_STACK;
 

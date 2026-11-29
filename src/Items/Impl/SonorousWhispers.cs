@@ -41,7 +41,7 @@ namespace StackFix.Items.Impl {
 			RiskOfOptionsCompat.AddChoiceOption(ModSettings.SonorousWhispersChanceStackType);
 		}
 
-		public override void RegisterLookingGlassStats() {
+		protected override void RegisterLookingGlassStats() {
 			float chanceBase() => this.Enabled ? this.chanceBase.Value * 0.01f : VANILLA_ACTUAL_CHANCE_BASE;
 			float chanceStack() => this.Enabled ? this.chanceStack.Value * 0.01f : VANILLA_CHANCE_STACK;
 			ModSettings.SonorousWhispersChanceStacking chanceStackType()

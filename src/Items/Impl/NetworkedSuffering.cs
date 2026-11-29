@@ -45,7 +45,7 @@ namespace StackFix.Items.Impl {
 			RiskOfOptionsCompat.AddSliderOption(ModSettings.NetworkedSufferingDamageStack, new(Prefix: "+", Suffix: "%"));
 		}
 
-		public override void RegisterLookingGlassStats() {
+		protected override void RegisterLookingGlassStats() {
 			int maxVirusCountBase() => this.Enabled ? this.spreadBase.Value : VANILLA_VIRUS_SPREAD_COUNT_BASE;
 			int maxVirusCountStack() => this.Enabled ? this.spreadStack.Value : VANILLA_VIRUS_SPREAD_COUNT_STACK;
 			float damageBase() => this.Enabled ? this.damageBase.Value * 0.01f : VANILLA_VIRUS_DAMAGE_BASE;

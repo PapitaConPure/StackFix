@@ -47,7 +47,7 @@ namespace StackFix.Items {
 			this.Initialized = true;
 
 			try {
-				this.UpdateState();
+				this.UpdateApplied();
 			} catch {
 				this.Cleanup();
 				throw;
@@ -69,7 +69,11 @@ namespace StackFix.Items {
 			foreach(IConfigEntryChangeObserver configEntry in this.itemFixConfigEntries)
 				configEntry.UnobserveConfigEntryChanged(this.ConfigEntry_SettingChanged);
 
-			this.UnapplyFix();
+			try {
+				this.InnerUnapplyFix();
+			} catch {
+
+			}
 
 			this.Initialized = false;
 		}
@@ -103,6 +107,13 @@ namespace StackFix.Items {
 #endif
 				this.ApplyExtras();
 
+				if(LookingGlassCompat.Installed) {
+#if DEBUG
+					Plugin.Logging.LogDebug($"Registering LookingGlass stats for '{name}', as it is installed...");
+#endif
+					this.RegisterLookingGlassStats();
+				}
+
 #if DEBUG
 				Plugin.Logging.LogDebug($"Fix '{name}' has been applied.");
 #endif
@@ -133,6 +144,16 @@ namespace StackFix.Items {
 		private void InnerUnapplyFix() {
 #if DEBUG
 			string name = this.GetType().Name;
+#endif
+
+			if(LookingGlassCompat.Installed) {
+#if DEBUG
+				Plugin.Logging.LogDebug($"Unregistering LookingGlass stats for fix '{name}', as it is installed...");
+#endif
+				this.UnregisterLookingGlassStats();
+			}
+
+#if DEBUG
 			Plugin.Logging.LogDebug($"Unapplying fix '{name}' extras...");
 #endif
 			this.UnapplyExtras();
@@ -168,9 +189,9 @@ namespace StackFix.Items {
 			this.extraFixes.Add(new(doFix, undoFix));
 		}
 
-		private void ConfigEntry_SettingChanged(object sender, EventArgs e) => this.UpdateState();
+		private void ConfigEntry_SettingChanged(object sender, EventArgs e) => this.UpdateApplied();
 
-		private void UpdateState() {
+		private void UpdateApplied() {
 			if(this.Enabled) {
 				if(!this.Applied)
 					this.ApplyFix();
@@ -204,9 +225,9 @@ namespace StackFix.Items {
 
 		public abstract void RegisterRiskOfOptionsSettings();
 
-		public abstract void RegisterLookingGlassStats();
+		protected abstract void RegisterLookingGlassStats();
 
-		public void UnregisterLookingGlassStats() {
+		private void UnregisterLookingGlassStats() {
 			LookingGlassCompat.RemoveItem(this.ItemDef);
 		}
 	}

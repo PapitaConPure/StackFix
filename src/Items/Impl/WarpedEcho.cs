@@ -54,7 +54,7 @@ namespace StackFix.Items.Impl {
 			RiskOfOptionsCompat.AddChoiceOption(ModSettings.WarpedEchoCooldownStackType);
 		}
 
-		public override void RegisterLookingGlassStats() {
+		protected override void RegisterLookingGlassStats() {
 			float damageReductionBase() => this.Enabled ? this.damageReductionBase.Value * 0.01f : VANILLA_DAMAGE_REDUCTION_BASE;
 			float damageReductionStack() => this.Enabled ? this.damageReductionStack.Value * 0.01f : 0f;
 			ModSettings.WarpedEchoDamageReductionStacking damageReductionStackType()

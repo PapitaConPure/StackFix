@@ -8,7 +8,5 @@ namespace StackFix.Items {
 		void Cleanup();
 		void ApplyFix();
 		void UnapplyFix();
-		void RegisterLookingGlassStats();
-		void UnregisterLookingGlassStats();
 	}
 }

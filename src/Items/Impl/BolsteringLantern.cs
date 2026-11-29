@@ -41,7 +41,7 @@ namespace StackFix.Items.Impl {
 			RiskOfOptionsCompat.AddSliderOption(ModSettings.BolsteringLanternCharacterCountMaxStack, new(Prefix: "+"));
 		}
 
-		public override void RegisterLookingGlassStats() {
+		protected override void RegisterLookingGlassStats() {
 			float attackSpeedBase() => this.Enabled ? this.attackSpeedBase.Value * 0.01f : VANILLA_ATTACK_SPEED_BASE;
 			float attackSpeedStack() => this.Enabled ? this.attackSpeedStack.Value * 0.01f : VANILLA_ATTACK_SPEED_STACK;
 

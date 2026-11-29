@@ -54,7 +54,7 @@ namespace StackFix.Items.Impl {
 			RiskOfOptionsCompat.AddChoiceOption(ModSettings.LuminousShotCooldownReductionStackType);
 		}
 
-		public override void RegisterLookingGlassStats() {
+		protected override void RegisterLookingGlassStats() {
 			int chargesMaxBase() => this.Enabled ? this.chargesMaxBase.Value : VANILLA_CHARGES_MAX_BASE;
 			int chargesMaxStack() => this.Enabled ? this.chargesMaxStack.Value : VANILLA_CHARGES_MAX_STACK;
 
