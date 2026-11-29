@@ -62,7 +62,7 @@ namespace StackFix.Settings {
 			}
 		}
 
-		public static bool TryRegisterItemRemainingRiskOfOptionsSettings() {
+		public static bool TryRegisterRiskOfOptionsItemSettings() {
 			if(!RiskOfOptionsCompat.Installed)
 				return false;
 

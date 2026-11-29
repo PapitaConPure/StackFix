@@ -30,7 +30,6 @@ namespace StackFix {
 
 			Log.Initialize(this.Logger);
 			Log.MeasureActionIfDebug("Initialize Settings", ModSettingsManager.Initialize);
-
 			ModSettingsManager.TryInitializeRiskOfOptions();
 
 			ItemCatalog.availability.CallWhenAvailable(this.OnItemAvailability);
@@ -44,7 +43,7 @@ namespace StackFix {
 
 			Log.MeasureActionIfDebug("Apply Item Fixes", ItemFixManager.TryInitializeItemFixes);
 
-			ModSettingsManager.TryRegisterItemRemainingRiskOfOptionsSettings();
+			ModSettingsManager.TryRegisterRiskOfOptionsItemSettings();
 
 			stopwatch.Stop();
 			Log.Info($"{PluginInfo.PLUGIN_NAME} {PluginInfo.PLUGIN_VERSION} applied fixes and compatibility in {stopwatch.ElapsedMilliseconds}ms.");
