@@ -122,7 +122,7 @@ namespace StackFix.Compat {
 		}
 
 		/// <summary>
-		/// Removes a previously added item stats entry.
+		/// Removes an item stats entry if it exists.
 		/// </summary>
 		/// <param name="itemDef"></param>
 		[MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
