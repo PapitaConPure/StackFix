@@ -50,5 +50,11 @@ namespace StackFix.Items {
 					Log.Warning($"Failed to unapply item fix '{itemFix}' due to an unexpected, unknown error. It is highly recommended to restart the game.");
 				}
 		}
+
+		internal static void RegisterRiskOfOptionsSettings() {
+			foreach(IItemFix itemFix in itemFixes)
+				if(itemFix.Initialized)
+					itemFix.RegisterRiskOfOptionsSettings();
+		}
 	}
 }
