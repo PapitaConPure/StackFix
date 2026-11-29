@@ -1,83 +1,176 @@
 ﻿using BepInEx;
 using BepInEx.Configuration;
 using ConfigEntryExt;
+using R2API;
+using RoR2;
+using StackFix.Compat;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace StackFix.Items {
 	internal abstract class ItemFix: IItemFix {
-		protected ConfigEntry<bool> fixEnabled;
-		private readonly List<Action> extraFixes = [];
+		private readonly record struct ExtraFix(Action ToDo, Action ToUndo);
 
-		public bool Enabled => Plugin.Enabled.Value && this.fixEnabled.Value;
+		private readonly List<ExtraFix> extraFixes = [];
+		private readonly List<IConfigEntryChangeObserver> itemFixConfigEntries = [];
+		private readonly List<LanguageAPI.LanguageOverlay> descriptionOverlays = [];
+
+		public abstract ItemDef ItemDef { get; }
+
+		public ConfigEntry<bool> FixEnabled { get; protected set; }
+
+		public bool Enabled => Plugin.Enabled.Value && this.FixEnabled.Value;
 
 		public bool Applied { get; private set; }
-
-		private readonly List<IConfigEntryChangeObserver> itemFixConfigEntries = [];
 
 		public abstract void RegisterSettings(BaseUnityPlugin plugin);
 
 		protected ConfigEntry<T> RegisterSetting<T>(BaseUnityPlugin plugin, ConfigEntryExt<T> configEntry) where T : IComparable {
+			ConfigEntry<T> registeredEntry = configEntry.RegisterFor(plugin);
 			this.itemFixConfigEntries.Add(configEntry);
-			return configEntry.RegisterFor(plugin);
+			return registeredEntry;
 		}
 
-#if DEBUG
-		private static int fixCount = 0;
-#endif
-
 		public void ApplyFix() {
+			if(this.Applied)
+				return;
+
+			try {
 #if DEBUG
-			fixCount++;
-			Plugin.Logging.LogDebug($"Applying fix #{fixCount} hooks...");
+				string name = this.GetType().Name;
+				Plugin.Logging.LogDebug($"Applying fix '{name}' hooks...");
 #endif
-			this.ApplyHooks();
+				this.ApplyHooks();
 
 #if DEBUG
-			Plugin.Logging.LogDebug($"Applying fix #{fixCount} description...");
+				Plugin.Logging.LogDebug($"Applying fix '{name}' description overlays...");
 #endif
-			this.ApplyDescription();
+				this.ApplyDescriptionOverlays();
 
 #if DEBUG
-			Plugin.Logging.LogDebug($"Applying fix #{fixCount} extras...");
+				Plugin.Logging.LogDebug($"Applying fix '{name}' extras...");
 #endif
-			this.ApplyExtras();
+				this.ApplyExtras();
 
 #if DEBUG
-			Plugin.Logging.LogDebug($"Registering fix #{fixCount} config entries...");
+				Plugin.Logging.LogDebug($"Listening to general Plugin events from fix '{name}'...");
 #endif
-			Plugin.Enabled.SettingChanged          += this.ConfigEntry_SettingChanged;
-			Plugin.ShowStackingType.SettingChanged += this.ConfigEntry_SettingChanged;
-			Plugin.StackingFormat.SettingChanged   += this.ConfigEntry_SettingChanged;
+				Plugin.Enabled.SettingChanged          += this.ConfigEntry_SettingChanged;
+				Plugin.ShowStackingType.SettingChanged += this.ConfigEntry_SettingChanged;
+				Plugin.StackingFormat.SettingChanged   += this.ConfigEntry_SettingChanged;
 
+#if DEBUG
+				Plugin.Logging.LogDebug($"Registering fix '{name}' config entries...");
+#endif
+				foreach(IConfigEntryChangeObserver configEntry in this.itemFixConfigEntries)
+					configEntry.ObserveConfigEntryChanged(this.ConfigEntry_SettingChanged);
+
+#if DEBUG
+				Plugin.Logging.LogDebug($"Fix '{name}' has been applied.");
+#endif
+				this.Applied = true;
+			} catch {
+				try {
+					this.InnerUnapplyFix();
+				} catch(Exception ex) {
+					Plugin.Logging.LogError(ex);
+				}
+				throw;
+			}
+		}
+
+		public void UnapplyFix() {
+			if(!this.Applied)
+				return;
+
+			this.InnerUnapplyFix();
+
+#if DEBUG
+			string name = this.GetType().Name;
+			Plugin.Logging.LogDebug($"Fix '{name}' has been unapplied.");
+#endif
+			this.Applied = false;
+		}
+
+		private void InnerUnapplyFix() {
+#if DEBUG
+			string name = this.GetType().Name;
+			Plugin.Logging.LogDebug($"Unapplying fix '{name}' hooks...");
+#endif
+			this.UnapplyHooks();
+
+#if DEBUG
+			Plugin.Logging.LogDebug($"Unapplying fix '{name}' description overlays...");
+#endif
+			this.UnapplyDescriptionOverlays();
+
+#if DEBUG
+			Plugin.Logging.LogDebug($"Unapplying fix '{name}' extras...");
+#endif
+			this.UnapplyExtras();
+
+#if DEBUG
+			Plugin.Logging.LogDebug($"Unsubscribing fix '{name}' from general Plugin events...");
+#endif
+			Plugin.Enabled.SettingChanged          -= this.ConfigEntry_SettingChanged;
+			Plugin.ShowStackingType.SettingChanged -= this.ConfigEntry_SettingChanged;
+			Plugin.StackingFormat.SettingChanged   -= this.ConfigEntry_SettingChanged;
+
+#if DEBUG
+			Plugin.Logging.LogDebug($"Unregistering fix '{name}' config entries...");
+#endif
 			foreach(IConfigEntryChangeObserver configEntry in this.itemFixConfigEntries)
-				configEntry.ObserveConfigEntryChanged(this.ConfigEntry_SettingChanged);
-
-			this.itemFixConfigEntries.Clear();
-
-#if DEBUG
-			Plugin.Logging.LogDebug($"Fix #{fixCount} has been applied.");
-#endif
-			this.Applied = true;
+				configEntry.UnobserveConfigEntryChanged(this.ConfigEntry_SettingChanged);
 		}
 
 		private void ApplyExtras() {
-			foreach(Action fix in this.extraFixes)
-				fix.Invoke();
+			foreach(ExtraFix extraFix in this.extraFixes)
+				extraFix.ToDo?.Invoke();
 		}
 
-		protected void AddExtraFix(Action extra) {
-			this.extraFixes.Add(extra);
+		private void UnapplyExtras() {
+			foreach(ExtraFix undoFix in this.extraFixes.AsEnumerable().Reverse())
+				try {
+					undoFix.ToUndo?.Invoke();
+				} catch(Exception ex) {
+					Plugin.Logging.LogError(ex);
+				}
 		}
 
-		private void ConfigEntry_SettingChanged(object sender, EventArgs e) => this.ApplyDescription();
+		protected void AddExtraFix(Action doFix, Action undoFix = null) {
+			this.extraFixes.Add(new(doFix, undoFix));
+		}
 
-		protected abstract void ApplyDescription();
+		private void ConfigEntry_SettingChanged(object sender, EventArgs e) => this.ApplyDescriptionOverlays();
+
+		private void ApplyDescriptionOverlays() {
+			this.UnapplyDescriptionOverlays();
+			this.descriptionOverlays.AddRange(this.GetDescriptionOverlays());
+		}
+
+		private void UnapplyDescriptionOverlays() {
+			if(this.descriptionOverlays.Count == 0)
+				return;
+
+			foreach(LanguageAPI.LanguageOverlay descToken in this.descriptionOverlays)
+				descToken.Remove();
+
+			this.descriptionOverlays.Clear();
+		}
+
+		protected abstract List<LanguageAPI.LanguageOverlay> GetDescriptionOverlays();
 
 		protected abstract void ApplyHooks();
+
+		protected abstract void UnapplyHooks();
 
 		public abstract void RegisterRiskOfOptionsSettings();
 
 		public abstract void RegisterLookingGlassStats();
+
+		public void UnregisterLookingGlassStats() {
+			LookingGlassCompat.RemoveItem(this.ItemDef);
+		}
 	}
 }

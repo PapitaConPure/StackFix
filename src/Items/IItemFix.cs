@@ -3,8 +3,10 @@ using StackFix.Settings;
 
 namespace StackFix.Items {
 	internal interface IItemFix: ISettingsRegistrar {
-		public bool Applied { get; }
-		public void ApplyFix();
-		public void RegisterLookingGlassStats();
+		bool Applied { get; }
+		void ApplyFix();
+		void UnapplyFix();
+		void RegisterLookingGlassStats();
+		void UnregisterLookingGlassStats();
 	}
 }

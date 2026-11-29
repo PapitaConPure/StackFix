@@ -11,6 +11,7 @@ using StackFix.Exceptions;
 using StackFix.Settings;
 using StackFix.Utils;
 using System;
+using System.Collections.Generic;
 using System.Reflection;
 
 namespace StackFix.Items.Impl {
@@ -26,8 +27,10 @@ namespace StackFix.Items.Impl {
 
 		private ILHook currentMaxHook;
 
+		public override ItemDef ItemDef => DLC3Content.Items.SharedSuffering;
+
 		public override void RegisterSettings(BaseUnityPlugin plugin) {
-			this.fixEnabled  = this.RegisterSetting(plugin, ModSettings.NetworkedSufferingFixEnabled);
+			this.FixEnabled  = this.RegisterSetting(plugin, ModSettings.NetworkedSufferingFixEnabled);
 			this.spreadBase  = this.RegisterSetting(plugin, ModSettings.NetworkedSufferingSpreadBase);
 			this.spreadStack = this.RegisterSetting(plugin, ModSettings.NetworkedSufferingSpreadStack);
 			this.damageBase  = this.RegisterSetting(plugin, ModSettings.NetworkedSufferingDamageBase);
@@ -48,7 +51,7 @@ namespace StackFix.Items.Impl {
 			float damageBase() => this.Enabled ? this.damageBase.Value * 0.01f : VANILLA_VIRUS_DAMAGE_BASE;
 			float damageStack() => this.Enabled ? this.damageStack.Value * 0.01f : 0f;
 
-			LookingGlassCompat.AddItem(DLC3Content.Items.SharedSuffering, [
+			LookingGlassCompat.AddItem(this.ItemDef, [
 				new("Max Infected Enemies Count",
 					LookingGlassCompat.StatType.Utility,
 					LookingGlassCompat.StatUnits.Number,
@@ -60,7 +63,7 @@ namespace StackFix.Items.Impl {
 			]);
 		}
 
-		protected override void ApplyDescription() {
+		protected override List<LanguageAPI.LanguageOverlay> GetDescriptionOverlays() {
 			bool enabled = this.Enabled;
 			int maxVirusCountBase  = enabled ? this.spreadBase.Value : VANILLA_VIRUS_SPREAD_COUNT_BASE;
 			int maxVirusCountStack = enabled ? this.spreadStack.Value : VANILLA_VIRUS_SPREAD_COUNT_STACK;
@@ -72,15 +75,22 @@ namespace StackFix.Items.Impl {
 				$"duplicates {ItD.Damage($"{damageBase}%{ItD.Stack(damageStack, "+{0:0.##}%")} of all damage taken")} and sends it to a " +
 				$"global damage pool. Every 3 seconds, ALL infected enemies suffer {ItD.Damage("100% pooled damage")}.";
 
-			LanguageAPI.AddOverlay("ITEM_SHAREDSUFFERING_DESC", description);
+			LanguageAPI.LanguageOverlay baseDescriptionOverlay = LanguageAPI.AddOverlay(this.ItemDef.descriptionToken, description);
 
 			if(ItemQualitiesCompat.Installed)
-				ItemQualitiesCompat.ApplyQualityDescriptions("SHAREDSUFFERING", description);
+				return [baseDescriptionOverlay, .. ItemQualitiesCompat.ApplyQualityDescriptionOverlays(this.ItemDef, description)];
+
+			return [baseDescriptionOverlay];
 		}
 
 		protected override void ApplyHooks() {
 			this.InstallCurrentMaxHook();
 			IL.RoR2.SharedSufferingManager.SendToDamagePool += this.SharedSufferingManager_SendToDamagePool;
+		}
+
+		protected override void UnapplyHooks() {
+			IL.RoR2.SharedSufferingManager.SendToDamagePool -= this.SharedSufferingManager_SendToDamagePool;
+			this.UninstallCurrentMaxHook();
 		}
 
 		private void InstallCurrentMaxHook() {
@@ -92,6 +102,11 @@ namespace StackFix.Items.Impl {
 				?? throw new MissingMethodException(typeof(SharedSufferingItemBehaviour).FullName, "get_currentMax");
 
 			this.currentMaxHook = new ILHook(getter, this.SharedSufferingItemBehaviour_CurrentMax);
+		}
+
+		private void UninstallCurrentMaxHook() {
+			this.currentMaxHook?.Dispose();
+			this.currentMaxHook = null;
 		}
 
 		private void SharedSufferingItemBehaviour_CurrentMax(ILContext il) {
@@ -158,8 +173,7 @@ namespace StackFix.Items.Impl {
 		}
 
 		public void Dispose() {
-			this.currentMaxHook?.Dispose();
-			this.currentMaxHook = null;
+			this.UninstallCurrentMaxHook();
 		}
 	}
 }

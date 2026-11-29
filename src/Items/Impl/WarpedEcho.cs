@@ -9,6 +9,7 @@ using StackFix.Exceptions;
 using StackFix.Settings;
 using StackFix.Utils;
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace StackFix.Items.Impl {
@@ -27,8 +28,10 @@ namespace StackFix.Items.Impl {
 		private ConfigEntry<float> cooldownStack;
 		private ConfigEntry<ModSettings.WarpedEchoCooldownStacking> cooldownStackType;
 
+		public override ItemDef ItemDef => DLC2Content.Items.DelayedDamage;
+
 		public override void RegisterSettings(BaseUnityPlugin plugin) {
-			this.fixEnabled               = this.RegisterSetting(plugin, ModSettings.WarpedEchoFixEnabled);
+			this.FixEnabled               = this.RegisterSetting(plugin, ModSettings.WarpedEchoFixEnabled);
 			this.damageReductionBase      = this.RegisterSetting(plugin, ModSettings.WarpedEchoDamageReductionBase);
 			this.damageReductionStack     = this.RegisterSetting(plugin, ModSettings.WarpedEchoDamageReductionStack);
 			this.damageReductionStackType = this.RegisterSetting(plugin, ModSettings.WarpedEchoDamageReductionStackType);
@@ -65,7 +68,7 @@ namespace StackFix.Items.Impl {
 			ModSettings.WarpedEchoCooldownStacking cooldownStackType()
 				=> this.Enabled ? this.cooldownStackType.Value : ModSettings.WarpedEchoCooldownStacking.Linear;
 
-			LookingGlassCompat.AddItem(DLC2Content.Items.DelayedDamage, [
+			LookingGlassCompat.AddItem(this.ItemDef, [
 				new("Damage Reduction",
 					LookingGlassCompat.StatType.Healing,
 					LookingGlassCompat.StatUnits.Percentage,
@@ -103,7 +106,7 @@ namespace StackFix.Items.Impl {
 			]);
 		}
 
-		protected override void ApplyDescription() {
+		protected override List<LanguageAPI.LanguageOverlay> GetDescriptionOverlays() {
 			bool enabled = this.Enabled;
 			float damageReductionBase                  = enabled ? this.damageReductionBase.Value  : VANILLA_DAMAGE_REDUCTION_BASE * 100f;
 			float damageReductionStack                 = enabled ? this.damageReductionStack.Value : 0f;
@@ -120,15 +123,22 @@ namespace StackFix.Items.Impl {
 				$"into {ItD.Utility($"{damageSpreadBase}{ItD.Stack(damageSpreadStack)} hits")}. All echoed damage is {ItD.Utility("non-lethal")} except for " +
 				$"the final hit. Recharges every {ItD.Utility($"{cooldownBase:0.#}s")}{ItD.Stack(cooldownStack, cooldownStackType, "{0:-0.##;-0.##}%")}.";
 
-			LanguageAPI.AddOverlay("ITEM_DELAYEDDAMAGE_DESC", description);
+			LanguageAPI.LanguageOverlay baseDescriptionOverlay = LanguageAPI.AddOverlay(this.ItemDef.descriptionToken, description);
 
 			if(ItemQualitiesCompat.Installed)
-				ItemQualitiesCompat.ApplyQualityDescriptions("DELAYEDDAMAGE", description);
+				return [baseDescriptionOverlay, .. ItemQualitiesCompat.ApplyQualityDescriptionOverlays(this.ItemDef, description)];
+
+			return [baseDescriptionOverlay];
 		}
 
 		protected override void ApplyHooks() {
 			IL.RoR2.HealthComponent.TakeDamageProcess += this.HealthComponent_TakeDamageProcess;
 			IL.RoR2.CharacterBody.UpdateDelayedDamage += this.CharacterBody_UpdateDelayedDamage;
+		}
+
+		protected override void UnapplyHooks() {
+			IL.RoR2.CharacterBody.UpdateDelayedDamage -= this.CharacterBody_UpdateDelayedDamage;
+			IL.RoR2.HealthComponent.TakeDamageProcess -= this.HealthComponent_TakeDamageProcess;
 		}
 
 		private void HealthComponent_TakeDamageProcess(ILContext il) {

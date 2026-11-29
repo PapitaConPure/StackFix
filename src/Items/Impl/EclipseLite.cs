@@ -8,6 +8,7 @@ using StackFix.Compat;
 using StackFix.Exceptions;
 using StackFix.Settings;
 using StackFix.Utils;
+using System.Collections.Generic;
 
 namespace StackFix.Items.Impl {
 	internal sealed class EclipseLite: ItemFix {
@@ -18,8 +19,10 @@ namespace StackFix.Items.Impl {
 		private ConfigEntry<float> barrierStack;
 		private ConfigEntry<ModSettings.EclipseLiteBarrierStacking> barrierStackType;
 
+		public override ItemDef ItemDef => DLC3Content.Items.BarrierOnCooldown;
+
 		public override void RegisterSettings(BaseUnityPlugin plugin) {
-			this.fixEnabled       = this.RegisterSetting(plugin, ModSettings.EclipseLiteFixEnabled);
+			this.FixEnabled       = this.RegisterSetting(plugin, ModSettings.EclipseLiteFixEnabled);
 			this.barrierBase      = this.RegisterSetting(plugin, ModSettings.EclipseLiteBarrierBase);
 			this.barrierStack     = this.RegisterSetting(plugin, ModSettings.EclipseLiteBarrierStack);
 			this.barrierStackType = this.RegisterSetting(plugin, ModSettings.EclipseLiteBarrierStackType);
@@ -38,7 +41,7 @@ namespace StackFix.Items.Impl {
 			ModSettings.EclipseLiteBarrierStacking barrierStackType()
 				=> this.Enabled ? this.barrierStackType.Value : ModSettings.EclipseLiteBarrierStacking.Linear;
 
-			LookingGlassCompat.AddItem(DLC3Content.Items.BarrierOnCooldown, [
+			LookingGlassCompat.AddItem(this.ItemDef, [
 				new("Barrier per Cooldown Second",
 					LookingGlassCompat.StatType.Healing,
 					LookingGlassCompat.StatUnits.PercentHealth,
@@ -54,7 +57,7 @@ namespace StackFix.Items.Impl {
 			]);
 		}
 
-		protected override void ApplyDescription() {
+		protected override List<LanguageAPI.LanguageOverlay> GetDescriptionOverlays() {
 			bool enabled = this.Enabled;
 			float barrierBasePercent           = enabled ? this.barrierBase.Value : VANILLA_BARRIER_BASE * 100f;
 			float barrierStackPercent          = enabled ? this.barrierStack.Value : VANILLA_BARRIER_STACK * 100f;
@@ -65,14 +68,20 @@ namespace StackFix.Items.Impl {
 				$"{ItD.Stack(barrierStackPercent, barrierStackType, "{0:+0.##;-0.##}%", ItemStacking.Type.Linear)} " +
 				"of your maximum health per second of the skill's base cooldown.";
 
-			LanguageAPI.AddOverlay("ITEM_BARRIERONCOOLDOWN_DESC", description);
+			LanguageAPI.LanguageOverlay baseDescriptionOverlay = LanguageAPI.AddOverlay(this.ItemDef.descriptionToken, description);
 
 			if(ItemQualitiesCompat.Installed)
-				ItemQualitiesCompat.ApplyQualityDescriptions("BARRIERONCOOLDOWN", description);
+				return [baseDescriptionOverlay, .. ItemQualitiesCompat.ApplyQualityDescriptionOverlays(this.ItemDef, description)];
+
+			return [baseDescriptionOverlay];
 		}
 
 		protected override void ApplyHooks() {
 			IL.RoR2.CharacterBody.OnSkillCooldown += this.CharacterBody_OnSkillCooldown;
+		}
+
+		protected override void UnapplyHooks() {
+			IL.RoR2.CharacterBody.OnSkillCooldown -= this.CharacterBody_OnSkillCooldown;
 		}
 
 		private void CharacterBody_OnSkillCooldown(ILContext il) {

@@ -2,7 +2,7 @@
 
 namespace StackFix.Settings {
 	public interface ISettingsRegistrar {
-		public void RegisterSettings(BaseUnityPlugin plugin);
-		public void RegisterRiskOfOptionsSettings();
+		void RegisterSettings(BaseUnityPlugin plugin);
+		void RegisterRiskOfOptionsSettings();
 	}
 }
