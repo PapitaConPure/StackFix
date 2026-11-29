@@ -24,6 +24,7 @@ namespace StackFix.Items.Impl {
 		private const float VANILLA_MAX_CHARGE_DISCHARGE_DISTANCE_BASE = 32.3f;
 		private const float VANILLA_MAX_CHARGE_DISCHARGE_DISTANCE_STACK = 7.5f;
 		private const float VANILLA_CHARGE_THRESHOLD_BASE = 0.25f;
+		private const float VANILLA_CHARGE_THRESHOLD_BASE_PERCENT = VANILLA_CHARGE_THRESHOLD_BASE * 100f;
 		private const float VANILLA_AURA_RADIUS_START_SIZE = 5f;
 		private const ItemTag VANILLA_CATEGORY = ItemTag.Damage;
 
@@ -41,14 +42,14 @@ namespace StackFix.Items.Impl {
 
 		public FaradaySpur() {
 			this.AddExtraFix(
-				() => {
+				doFix: () => {
 					this.FixEnabled.SettingChanged += this.OnItemCategoryChanged;
 					this.category.SettingChanged += this.OnItemCategoryChanged;
-					ItemCatalog.availability.CallWhenAvailable(this.ApplyItemCategory);
+					this.ApplyItemCategory();
 				},
-				() => {
-					this.FixEnabled.SettingChanged -= this.OnItemCategoryChanged;
+				undoFix: () => {
 					this.category.SettingChanged -= this.OnItemCategoryChanged;
+					this.FixEnabled.SettingChanged -= this.OnItemCategoryChanged;
 				});
 		}
 
@@ -139,17 +140,16 @@ namespace StackFix.Items.Impl {
 		}
 
 		protected override List<LanguageAPI.LanguageOverlay> GetDescriptionOverlays() {
-			bool enabled = this.Enabled;
-			float moveSpeedBase      = enabled ? this.moveSpeedBase.Value : VANILLA_MAX_CHARGE_MOVE_SPEED_BASE * 100f;
-			float moveSpeedStack     = enabled ? this.moveSpeedStack.Value : 0f;
-			float jumpHeightBase     = enabled ? this.jumpHeightBase.Value : VANILLA_MAX_CHARGE_JUMP_HEIGHT_BASE * 100f;
-			float jumpHeightStack    = enabled ? this.jumpHeightStack.Value : 0f;
-			float damageBase         = enabled ? this.damageBase.Value : VANILLA_DISCHARGE_DAMAGE_BASE * 100f;
-			float damageStack        = enabled ? this.damageStack.Value : VANILLA_DISCHARGE_DAMAGE_STACK * 100f;
+			float moveSpeedBase      = this.moveSpeedBase.Value;
+			float moveSpeedStack     = this.moveSpeedStack.Value;
+			float jumpHeightBase     = this.jumpHeightBase.Value;
+			float jumpHeightStack    = this.jumpHeightStack.Value;
+			float damageBase         = this.damageBase.Value;
+			float damageStack        = this.damageStack.Value;
 			float thresDistanceBase  = VANILLA_THRESHOLD_CHARGE_DISCHARGE_DISTANCE_BASE;
-			float maxDistanceBase    = enabled ? this.distanceBase.Value : VANILLA_MAX_CHARGE_DISCHARGE_DISTANCE_BASE;
-			float maxDistanceStack   = enabled ? this.distanceStack.Value : VANILLA_MAX_CHARGE_DISCHARGE_DISTANCE_STACK;
-			float thresBase          = VANILLA_CHARGE_THRESHOLD_BASE * 100f;
+			float maxDistanceBase    = this.distanceBase.Value;
+			float maxDistanceStack   = this.distanceStack.Value;
+			float thresBase          = VANILLA_CHARGE_THRESHOLD_BASE_PERCENT;
 			float thresStack         = 0f;
 
 			LanguageAPI.LanguageOverlay baseDescriptionOverlay = LanguageAPI.AddOverlay(this.ItemDef.descriptionToken,
