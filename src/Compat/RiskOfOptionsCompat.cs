@@ -1,12 +1,12 @@
-﻿using System.Runtime.CompilerServices;
-using BepInEx.Configuration;
-using System;
-using RiskOfOptions;
-using RiskOfOptions.Options;
-using RiskOfOptions.OptionConfigs;
+﻿using BepInEx.Configuration;
 using ConfigEntryExt;
-using System.Collections.Generic;
+using RiskOfOptions;
+using RiskOfOptions.OptionConfigs;
+using RiskOfOptions.Options;
 using StackFix.Utils;
+using System;
+using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 
 namespace StackFix.Compat {
 	internal static class RiskOfOptionsCompat {
