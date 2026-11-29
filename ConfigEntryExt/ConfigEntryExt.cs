@@ -35,5 +35,9 @@ namespace ConfigEntryExt {
 		public void ObserveConfigEntryChanged(EventHandler handler) {
 			this.ConfigEntry.SettingChanged += handler;
 		}
+
+		public void UnobserveConfigEntryChanged(EventHandler handler) {
+			this.ConfigEntry.SettingChanged -= handler;
+		}
 	}
 }
