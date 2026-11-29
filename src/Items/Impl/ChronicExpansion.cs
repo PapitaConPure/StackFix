@@ -42,11 +42,11 @@ namespace StackFix.Items.Impl {
 		}
 
 		protected override void RegisterLookingGlassStats() {
-			float damageBase() => this.Enabled ? this.damageBase.Value * 0.01f : VANILLA_DAMAGE_BASE;
-			float damageStack() => this.Enabled ? this.damageStack.Value * 0.01f : VANILLA_DAMAGE_STACK;
+			float damageBase() => this.damageBase.Value * 0.01f;
+			float damageStack() => this.damageStack.Value * 0.01f;
 
-			int comboMaxBase() => this.Enabled ? this.comboMaxBase.Value : VANILLA_COMBO_MAX_BASE;
-			int comboMaxStack() => this.Enabled ? this.comboMaxStack.Value : VANILLA_COMBO_MAX_STACK;
+			int comboMaxBase() => this.comboMaxBase.Value;
+			int comboMaxStack() => this.comboMaxStack.Value;
 
 			LookingGlassCompat.AddItem(this.ItemDef, [
 				new("Damage per Kill",
@@ -66,11 +66,10 @@ namespace StackFix.Items.Impl {
 		}
 
 		protected override List<LanguageAPI.LanguageOverlay> GetDescriptionOverlays() {
-			bool enabled = this.Enabled;
-			float damageBasePercent  = enabled ? this.damageBase.Value : VANILLA_DAMAGE_BASE * 100f;
-			float damageStackPercent = enabled ? this.damageStack.Value : VANILLA_DAMAGE_STACK * 100f;
-			int comboMaxBase         = enabled ? this.comboMaxBase.Value : VANILLA_COMBO_MAX_BASE;
-			int comboMaxStack        = enabled ? this.comboMaxStack.Value : VANILLA_COMBO_MAX_STACK;
+			float damageBasePercent  = this.damageBase.Value;
+			float damageStackPercent = this.damageStack.Value;
+			int comboMaxBase         = this.comboMaxBase.Value;
+			int comboMaxStack        = this.comboMaxStack.Value;
 			float durationBase       = VANILLA_DURATION_BASE;
 
 			LanguageAPI.LanguageOverlay baseDescriptionOverlay = LanguageAPI.AddOverlay(this.ItemDef.descriptionToken,

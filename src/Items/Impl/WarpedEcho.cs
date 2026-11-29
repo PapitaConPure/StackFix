@@ -55,18 +55,18 @@ namespace StackFix.Items.Impl {
 		}
 
 		protected override void RegisterLookingGlassStats() {
-			float damageReductionBase() => this.Enabled ? this.damageReductionBase.Value * 0.01f : VANILLA_DAMAGE_REDUCTION_BASE;
-			float damageReductionStack() => this.Enabled ? this.damageReductionStack.Value * 0.01f : 0f;
+			float damageReductionBase() => this.damageReductionBase.Value * 0.01f;
+			float damageReductionStack() => this.damageReductionStack.Value * 0.01f;
 			ModSettings.WarpedEchoDamageReductionStacking damageReductionStackType()
-				=> this.Enabled ? this.damageReductionStackType.Value : ModSettings.WarpedEchoDamageReductionStacking.Linear;
+				=> this.damageReductionStackType.Value;
 
-			int damageSpreadBase() => this.Enabled ? this.damageSpreadBase.Value : VANILLA_DAMAGE_SPREAD_BASE;
-			int damageSpreadStack() => this.Enabled ? this.damageSpreadStack.Value : VANILLA_DAMAGE_SPREAD_STACK;
+			int damageSpreadBase() => this.damageSpreadBase.Value;
+			int damageSpreadStack() => this.damageSpreadStack.Value;
 
-			float cooldownBase() => this.Enabled ? this.cooldownBase.Value : VANILLA_COOLDOWN_BASE;
-			float cooldownStack() => this.Enabled ? this.cooldownStack.Value * 0.01f : 0f;
+			float cooldownBase() => this.cooldownBase.Value;
+			float cooldownStack() => this.cooldownStack.Value * 0.01f;
 			ModSettings.WarpedEchoCooldownStacking cooldownStackType()
-				=> this.Enabled ? this.cooldownStackType.Value : ModSettings.WarpedEchoCooldownStacking.Linear;
+				=> this.cooldownStackType.Value;
 
 			LookingGlassCompat.AddItem(this.ItemDef, [
 				new("Damage Reduction",
@@ -107,15 +107,14 @@ namespace StackFix.Items.Impl {
 		}
 
 		protected override List<LanguageAPI.LanguageOverlay> GetDescriptionOverlays() {
-			bool enabled = this.Enabled;
-			float damageReductionBase                  = enabled ? this.damageReductionBase.Value  : VANILLA_DAMAGE_REDUCTION_BASE * 100f;
-			float damageReductionStack                 = enabled ? this.damageReductionStack.Value : 0f;
-			ItemStacking.Type damageReductionStackType = enabled ? ItemStacking.FromEnum(this.damageReductionStackType.Value) : ItemStacking.Type.Linear;
-			int damageSpreadBase                       = enabled ? this.damageSpreadBase.Value  : VANILLA_DAMAGE_SPREAD_BASE;
-			int damageSpreadStack                      = enabled ? this.damageSpreadStack.Value : VANILLA_DAMAGE_SPREAD_STACK;
-			float cooldownBase                         = enabled ? this.cooldownBase.Value  : VANILLA_COOLDOWN_BASE;
-			float cooldownStack                        = enabled ? this.cooldownStack.Value : 0f;
-			ItemStacking.Type cooldownStackType        = enabled ? ItemStacking.FromEnum(this.cooldownStackType.Value) : ItemStacking.Type.Linear;
+			float damageReductionBase                  = this.damageReductionBase.Value;
+			float damageReductionStack                 = this.damageReductionStack.Value;
+			ItemStacking.Type damageReductionStackType = ItemStacking.FromEnum(this.damageReductionStackType.Value);
+			int damageSpreadBase                       = this.damageSpreadBase.Value;
+			int damageSpreadStack                      = this.damageSpreadStack.Value;
+			float cooldownBase                         = this.cooldownBase.Value;
+			float cooldownStack                        = this.cooldownStack.Value;
+			ItemStacking.Type cooldownStackType        = ItemStacking.FromEnum(this.cooldownStackType.Value);
 
 			string description =
 				$"The next source of damage is {ItD.Healing("reduced")} by {ItD.Healing($"{damageReductionBase:0.##}%")}" +

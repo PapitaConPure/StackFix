@@ -107,17 +107,17 @@ namespace StackFix.Items.Impl {
 		}
 
 		protected override void RegisterLookingGlassStats() {
-			float moveSpeedBase() => this.Enabled ? this.moveSpeedBase.Value * 0.01f : VANILLA_MAX_CHARGE_MOVE_SPEED_BASE;
-			float moveSpeedStack() => this.Enabled ? this.moveSpeedStack.Value * 0.01f : 0f;
+			float moveSpeedBase() => this.moveSpeedBase.Value * 0.01f;
+			float moveSpeedStack() => this.moveSpeedStack.Value * 0.01f;
 
-			float jumpHeightBase() => this.Enabled ? this.jumpHeightBase.Value * 0.01f : VANILLA_MAX_CHARGE_JUMP_HEIGHT_BASE;
-			float jumpHeightStack() => this.Enabled ? this.jumpHeightStack.Value * 0.01f : 0f;
+			float jumpHeightBase() => this.jumpHeightBase.Value * 0.01f;
+			float jumpHeightStack() => this.jumpHeightStack.Value * 0.01f;
 
-			float damageBase() => this.Enabled ? this.damageBase.Value * 0.01f : VANILLA_DISCHARGE_DAMAGE_BASE;
-			float damageStack() => this.Enabled ? this.damageStack.Value * 0.01f : VANILLA_DISCHARGE_DAMAGE_STACK;
+			float damageBase() => this.damageBase.Value * 0.01f;
+			float damageStack() => this.damageStack.Value * 0.01f;
 
-			float maxDistanceBase() => this.Enabled ? this.distanceBase.Value : VANILLA_MAX_CHARGE_DISCHARGE_DISTANCE_BASE;
-			float maxDistanceStack() => this.Enabled ? this.distanceStack.Value : VANILLA_MAX_CHARGE_DISCHARGE_DISTANCE_STACK;
+			float maxDistanceBase() => this.distanceBase.Value;
+			float maxDistanceStack() => this.distanceStack.Value;
 
 			LookingGlassCompat.AddItem(this.ItemDef, [
 				new("Max Movement Speed",

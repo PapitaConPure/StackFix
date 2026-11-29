@@ -36,10 +36,10 @@ namespace StackFix.Items.Impl {
 		}
 
 		protected override void RegisterLookingGlassStats() {
-			float barrierBase() => this.Enabled ? this.barrierBase.Value * 0.01f : VANILLA_BARRIER_BASE;
-			float barrierStack() => this.Enabled ? this.barrierStack.Value * 0.01f : VANILLA_BARRIER_STACK;
+			float barrierBase() => this.barrierBase.Value * 0.01f;
+			float barrierStack() => this.barrierStack.Value * 0.01f;
 			ModSettings.EclipseLiteBarrierStacking barrierStackType()
-				=> this.Enabled ? this.barrierStackType.Value : ModSettings.EclipseLiteBarrierStacking.Linear;
+				=> this.barrierStackType.Value;
 
 			LookingGlassCompat.AddItem(this.ItemDef, [
 				new("Barrier per Cooldown Second",
@@ -58,10 +58,9 @@ namespace StackFix.Items.Impl {
 		}
 
 		protected override List<LanguageAPI.LanguageOverlay> GetDescriptionOverlays() {
-			bool enabled = this.Enabled;
-			float barrierBasePercent           = enabled ? this.barrierBase.Value : VANILLA_BARRIER_BASE * 100f;
-			float barrierStackPercent          = enabled ? this.barrierStack.Value : VANILLA_BARRIER_STACK * 100f;
-			ItemStacking.Type barrierStackType = enabled ? ItemStacking.FromEnum(this.barrierStackType.Value) : ItemStacking.Type.Linear;
+			float barrierBasePercent           = this.barrierBase.Value;
+			float barrierStackPercent          = this.barrierStack.Value;
+			ItemStacking.Type barrierStackType = ItemStacking.FromEnum(this.barrierStackType.Value);
 
 			string description =
 				$"When a skill comes off cooldown, gain a {ItD.Damage("temporary barrier")} for {ItD.Healing($"{ItD.V(barrierBasePercent)}%")}" +

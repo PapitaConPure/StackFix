@@ -40,10 +40,10 @@ namespace StackFix.Items.Impl {
 		}
 
 		protected override void RegisterLookingGlassStats() {
-			float chanceBase() => this.Enabled ? this.chanceBase.Value * 0.01f : VANILLA_CHANCE_BASE;
-			float chanceStack() => this.Enabled ? this.chanceStack.Value * 0.01f : VANILLA_CHANCE_STACK;
+			float chanceBase() => this.chanceBase.Value * 0.01f;
+			float chanceStack() => this.chanceStack.Value * 0.01f;
 			ModSettings.ChanceDollChanceStacking chanceStackType()
-				=> this.Enabled ? this.chanceStackType.Value : VANILLA_CHANCE_STACK_TYPE;
+				=> this.chanceStackType.Value;
 
 			LookingGlassCompat.AddProcChanceItem(this.ItemDef, [
 				new("Chance",
@@ -63,10 +63,9 @@ namespace StackFix.Items.Impl {
 		}
 
 		protected override List<LanguageAPI.LanguageOverlay> GetDescriptionOverlays() {
-			bool enabled = this.Enabled;
-			float chanceBasePercent           = enabled ? this.chanceBase.Value : VANILLA_CHANCE_BASE_PERCENT;
-			float chanceStackPercent          = enabled ? this.chanceStack.Value : VANILLA_CHANCE_STACK_PERCENT;
-			ItemStacking.Type chanceStackType = ItemStacking.FromEnum(enabled ? this.chanceStackType.Value : VANILLA_CHANCE_STACK_TYPE);
+			float chanceBasePercent           = this.chanceBase.Value;
+			float chanceStackPercent          = this.chanceStack.Value;
+			ItemStacking.Type chanceStackType = ItemStacking.FromEnum(this.chanceStackType.Value);
 
 			string description =
 				$"On Shrine of Chance success, {ItD.Utility($"{ItD.V(chanceBasePercent)}%")}" +

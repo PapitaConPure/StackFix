@@ -42,8 +42,8 @@ namespace StackFix.Items.Impl {
 		}
 
 		protected override void RegisterLookingGlassStats() {
-			float statsBasePercent() => this.Enabled ? this.statsBase.Value * 0.01f : VANILLA_STATS_BASE;
-			float statsStackPercent() => this.Enabled ? this.statsStack.Value * 0.01f : VANILLA_STATS_STACK;
+			float statsBasePercent() => this.statsBase.Value * 0.01f;
+			float statsStackPercent() => this.statsStack.Value * 0.01f;
 
 			LookingGlassCompat.AddItem(this.ItemDef, [
 				new("Stored Stats",
@@ -54,9 +54,8 @@ namespace StackFix.Items.Impl {
 		}
 
 		protected override List<LanguageAPI.LanguageOverlay> GetDescriptionOverlays() {
-			bool enabled = this.Enabled;
-			float statsBasePercent           = enabled ? this.statsBase.Value : VANILLA_STATS_BASE_PERCENT;
-			float statsStackPercent          = enabled ? this.statsStack.Value : VANILLA_STATS_STACK_PERCENT;
+			float statsBasePercent  = this.statsBase.Value;
+			float statsStackPercent = this.statsStack.Value;
 
 			LanguageAPI.LanguageOverlay baseDescriptionOverlay = LanguageAPI.AddOverlay(this.ItemDef.descriptionToken,
 				$"Grows by gaining experience, storing {ItD.Utility($"{statsBasePercent}%")}{ItD.Stack(statsStackPercent, "+{0:0.##}%")} " +

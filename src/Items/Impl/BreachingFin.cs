@@ -56,17 +56,17 @@ namespace StackFix.Items.Impl {
 		}
 
 		protected override void RegisterLookingGlassStats() {
-			int airLaunchesBase() => this.Enabled ? this.airLaunchesBase.Value : VANILLA_AIRBORNE_LAUNCHES_BASE;
-			int airLaunchesStack() => this.Enabled ? this.airLaunchesStack.Value : VANILLA_AIRBORNE_LAUNCHES_STACK;
+			int airLaunchesBase() => this.airLaunchesBase.Value;
+			int airLaunchesStack() => this.airLaunchesStack.Value;
 
-			float damageBase() => this.Enabled ? this.damageBase.Value * 0.01f : VANILLA_DAMAGE_BASE;
-			float damageStack() => this.Enabled ? this.damageStack.Value * 0.01f : 0f;
+			float damageBase() => this.damageBase.Value * 0.01f;
+			float damageStack() => this.damageStack.Value * 0.01f;
 
-			float cooldownBase() => this.Enabled ? this.cooldownBase.Value : VANILLA_COOLDOWN_BASE;
-			float cooldownCap() => this.Enabled ? this.cooldownCap.Value : 0f;
-			float cooldownStack() => this.Enabled ? this.cooldownStack.Value * 0.01f : 0f;
+			float cooldownBase() => this.cooldownBase.Value;
+			float cooldownCap() => this.cooldownCap.Value;
+			float cooldownStack() => this.cooldownStack.Value * 0.01f;
 			ModSettings.BreachingFinCooldownStacking cooldownStackType()
-				=> this.Enabled ? this.cooldownStackType.Value : ModSettings.BreachingFinCooldownStacking.Linear;
+				=> this.cooldownStackType.Value;
 
 			LookingGlassCompat.AddItem(this.ItemDef, [
 				new("Airborne Launches",
@@ -96,14 +96,13 @@ namespace StackFix.Items.Impl {
 		}
 
 		protected override List<LanguageAPI.LanguageOverlay> GetDescriptionOverlays() {
-			bool enabled = this.Enabled;
-			int airLaunchesBase                 = enabled ? this.airLaunchesBase.Value : VANILLA_AIRBORNE_LAUNCHES_BASE;
-			int airLaunchesStack                = enabled ? this.airLaunchesStack.Value : VANILLA_AIRBORNE_LAUNCHES_STACK;
-			float damageBase                    = enabled ? this.damageBase.Value : VANILLA_DAMAGE_BASE_PERCENT;
-			float damageStack                   = enabled ? this.damageStack.Value : 0f;
-			float cooldownBase                  = enabled ? this.cooldownBase.Value : VANILLA_DAMAGE_BASE_PERCENT;
-			float cooldownStack                 = enabled ? this.cooldownStack.Value : 0f;
-			ItemStacking.Type cooldownStackType = enabled ? ItemStacking.FromEnum(this.cooldownStackType.Value) : ItemStacking.Type.Linear;
+			int airLaunchesBase                 = this.airLaunchesBase.Value;
+			int airLaunchesStack                = this.airLaunchesStack.Value;
+			float damageBase                    = this.damageBase.Value;
+			float damageStack                   = this.damageStack.Value;
+			float cooldownBase                  = this.cooldownBase.Value;
+			float cooldownStack                 = this.cooldownStack.Value;
+			ItemStacking.Type cooldownStackType = ItemStacking.FromEnum(this.cooldownStackType.Value);
 
 			LanguageAPI.LanguageOverlay baseDescriptionOverlay = LanguageAPI.AddOverlay(this.ItemDef.descriptionToken,
 				$"Grounded enemies hit with any {ItD.Utility("skill")} are {ItD.Utility("launched")} and {ItD.Utility("stunned")}. " +

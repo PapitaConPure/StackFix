@@ -42,11 +42,11 @@ namespace StackFix.Items.Impl {
 		}
 
 		protected override void RegisterLookingGlassStats() {
-			float attackSpeedBase() => this.Enabled ? this.attackSpeedBase.Value * 0.01f : VANILLA_ATTACK_SPEED_BASE;
-			float attackSpeedStack() => this.Enabled ? this.attackSpeedStack.Value * 0.01f : VANILLA_ATTACK_SPEED_STACK;
+			float attackSpeedBase() => this.attackSpeedBase.Value * 0.01f;
+			float attackSpeedStack() => this.attackSpeedStack.Value * 0.01f;
 
-			int charaCountMaxBase() => this.Enabled ? this.characterCountMaxBase.Value : VANILLA_CHARACTER_COUNT_MAX_BASE;
-			int charaCountMaxStack() => this.Enabled ? this.characterCountMaxStack.Value : VANILLA_CHARACTER_COUNT_MAX_STACK;
+			int charaCountMaxBase() => this.characterCountMaxBase.Value;
+			int charaCountMaxStack() => this.characterCountMaxStack.Value;
 
 			LookingGlassCompat.AddItem(this.ItemDef, [
 				new("Attack Speed per Nearby Character",
@@ -66,11 +66,10 @@ namespace StackFix.Items.Impl {
 		}
 
 		protected override List<LanguageAPI.LanguageOverlay> GetDescriptionOverlays() {
-			bool enabled = this.Enabled;
-			float attackSpeedBase  = enabled ? this.attackSpeedBase.Value : VANILLA_ATTACK_SPEED_BASE * 100f;
-			float attackSpeedStack = enabled ? this.attackSpeedStack.Value : VANILLA_ATTACK_SPEED_STACK * 100f;
-			int charaCountMaxBase  = enabled ? this.characterCountMaxBase.Value : VANILLA_CHARACTER_COUNT_MAX_BASE;
-			int charaCountMaxStack = enabled ? this.characterCountMaxStack.Value : VANILLA_CHARACTER_COUNT_MAX_STACK;
+			float attackSpeedBase  = this.attackSpeedBase.Value;
+			float attackSpeedStack = this.attackSpeedStack.Value;
+			int charaCountMaxBase  = this.characterCountMaxBase.Value;
+			int charaCountMaxStack = this.characterCountMaxStack.Value;
 			float rangeBase = VANILLA_RANGE_BASE;
 
 			string description =

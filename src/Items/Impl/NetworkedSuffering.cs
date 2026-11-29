@@ -46,16 +46,17 @@ namespace StackFix.Items.Impl {
 		}
 
 		protected override void RegisterLookingGlassStats() {
-			int maxVirusCountBase() => this.Enabled ? this.spreadBase.Value : VANILLA_VIRUS_SPREAD_COUNT_BASE;
-			int maxVirusCountStack() => this.Enabled ? this.spreadStack.Value : VANILLA_VIRUS_SPREAD_COUNT_STACK;
-			float damageBase() => this.Enabled ? this.damageBase.Value * 0.01f : VANILLA_VIRUS_DAMAGE_BASE;
-			float damageStack() => this.Enabled ? this.damageStack.Value * 0.01f : 0f;
+			int spreadBase() => this.spreadBase.Value;
+			int spreadStack() => this.spreadStack.Value;
+
+			float damageBase() => this.damageBase.Value * 0.01f;
+			float damageStack() => this.damageStack.Value * 0.01f;
 
 			LookingGlassCompat.AddItem(this.ItemDef, [
 				new("Max Infected Enemies Count",
 					LookingGlassCompat.StatType.Utility,
 					LookingGlassCompat.StatUnits.Number,
-					itemCount => ItemStacking.Linear(maxVirusCountBase(), maxVirusCountStack(), itemCount)),
+					itemCount => ItemStacking.Linear(spreadBase(), spreadStack(), itemCount)),
 				new("Damage Sent to Pool",
 					LookingGlassCompat.StatType.Damage,
 					LookingGlassCompat.StatUnits.Percentage,
@@ -64,14 +65,13 @@ namespace StackFix.Items.Impl {
 		}
 
 		protected override List<LanguageAPI.LanguageOverlay> GetDescriptionOverlays() {
-			bool enabled = this.Enabled;
-			int maxVirusCountBase  = enabled ? this.spreadBase.Value : VANILLA_VIRUS_SPREAD_COUNT_BASE;
-			int maxVirusCountStack = enabled ? this.spreadStack.Value : VANILLA_VIRUS_SPREAD_COUNT_STACK;
-			float damageBase       = enabled ? this.damageBase.Value : VANILLA_VIRUS_DAMAGE_BASE * 100f;
-			float damageStack      = enabled ? this.damageStack.Value : 0f;
+			int spreadBase    = this.spreadBase.Value;
+			int spreadStack   = this.spreadStack.Value;
+			float damageBase  = this.damageBase.Value;
+			float damageStack = this.damageStack.Value;
 
 			string description =
-				$"Infect up to {ItD.Utility(maxVirusCountBase)}{ItD.Stack(maxVirusCountStack)} enemies with a computer virus that " +
+				$"Infect up to {ItD.Utility(spreadBase)}{ItD.Stack(spreadStack)} enemies with a computer virus that " +
 				$"duplicates {ItD.Damage($"{damageBase}%{ItD.Stack(damageStack, "+{0:0.##}%")} of all damage taken")} and sends it to a " +
 				$"global damage pool. Every 3 seconds, ALL infected enemies suffer {ItD.Damage("100% pooled damage")}.";
 

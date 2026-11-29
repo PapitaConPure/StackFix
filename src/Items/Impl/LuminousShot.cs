@@ -55,16 +55,16 @@ namespace StackFix.Items.Impl {
 		}
 
 		protected override void RegisterLookingGlassStats() {
-			int chargesMaxBase() => this.Enabled ? this.chargesMaxBase.Value : VANILLA_CHARGES_MAX_BASE;
-			int chargesMaxStack() => this.Enabled ? this.chargesMaxStack.Value : VANILLA_CHARGES_MAX_STACK;
+			int chargesMaxBase() => this.chargesMaxBase.Value;
+			int chargesMaxStack() => this.chargesMaxStack.Value;
 
-			float damageBase() => this.Enabled ? this.damageBase.Value * 0.01f : VANILLA_DAMAGE_BASE;
-			float damageStack() => this.Enabled ? this.damageStack.Value * 0.01f : VANILLA_DAMAGE_STACK;
+			float damageBase() => this.damageBase.Value * 0.01f;
+			float damageStack() => this.damageStack.Value * 0.01f;
 
-			float cooldownBase() => this.Enabled ? this.cooldownReductionBase.Value * 0.01f : VANILLA_COOLDOWN_REDUCTION_BASE;
-			float cooldownStack() => this.Enabled ? this.cooldownReductionStack.Value * 0.01f : 0f;
+			float cooldownBase() => this.cooldownReductionBase.Value * 0.01f;
+			float cooldownStack() => this.cooldownReductionStack.Value * 0.01f;
 			ModSettings.LuminousShotCooldownReductionStacking cooldownStackType()
-				=> this.Enabled ? this.cooldownReductionStackType.Value : ModSettings.LuminousShotCooldownReductionStacking.Linear;
+				=> this.cooldownReductionStackType.Value;
 
 			LookingGlassCompat.AddItem(this.ItemDef, [
 				new("Max Charges",
@@ -98,14 +98,13 @@ namespace StackFix.Items.Impl {
 		}
 
 		protected override List<LanguageAPI.LanguageOverlay> GetDescriptionOverlays() {
-			bool enabled = this.Enabled;
-			int chargesMaxBase                  = enabled ? this.chargesMaxBase.Value : VANILLA_CHARGES_MAX_BASE;
-			int chargesMaxStack                 = enabled ? this.chargesMaxStack.Value : VANILLA_CHARGES_MAX_STACK;
-			float damageBasePercent             = enabled ? this.damageBase.Value : VANILLA_DAMAGE_BASE_PERCENT;
-			float damageStackPercent            = enabled ? this.damageStack.Value : VANILLA_DAMAGE_STACK_PERCENT;
-			float cooldownBasePercent           = enabled ? this.cooldownReductionBase.Value : VANILLA_COOLDOWN_REDUCTION_BASE_PERCENT;
-			float cooldownStackPercent          = enabled ? this.cooldownReductionStack.Value : 0f;
-			ItemStacking.Type cooldownStackType = enabled ? ItemStacking.FromEnum(this.cooldownReductionStackType.Value) : ItemStacking.Type.Linear;
+			int chargesMaxBase                  = this.chargesMaxBase.Value;
+			int chargesMaxStack                 = this.chargesMaxStack.Value;
+			float damageBasePercent             = this.damageBase.Value;
+			float damageStackPercent            = this.damageStack.Value;
+			float cooldownBasePercent           = this.cooldownReductionBase.Value;
+			float cooldownStackPercent          = this.cooldownReductionStack.Value;
+			ItemStacking.Type cooldownStackType = ItemStacking.FromEnum(this.cooldownReductionStackType.Value);
 
 			string description =
 				$"Activating {ItD.Utility("Secondary skill")} stores up to {ItD.Utility($"{chargesMaxBase} charges")}{ItD.Stack(chargesMaxStack)}. " +
