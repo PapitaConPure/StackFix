@@ -119,9 +119,6 @@ namespace StackFix {
 			foreach(IItemFix itemFix in this.ItemFixes)
 				try {
 					itemFix.Cleanup();
-
-					if(itemFix is IDisposable toBeDisposed)
-						toBeDisposed.Dispose();
 				} catch(ILSeekException ex) {
 					this.Logger.LogError(ex);
 					this.Logger.LogWarning($"Item fix '{itemFix}' couldn't be unapplied because of an unresolved IL mismatch. It is highly recommended to restart the game.");

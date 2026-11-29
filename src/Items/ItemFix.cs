@@ -9,8 +9,26 @@ using System.Collections.Generic;
 using System.Linq;
 
 namespace StackFix.Items {
-	internal abstract class ItemFix: IItemFix {
-		private readonly record struct ExtraFix(Action ToDo, Action ToUndo);
+	internal abstract class ItemFix: IItemFix, IDisposable {
+		private sealed class ExtraFix(Action doFix, Action undoFix) {
+			public bool Applied { get; private set; }
+
+			public bool Apply() {
+				if(this.Applied)
+					return false;
+
+				doFix?.Invoke();
+				return this.Applied = true;
+			}
+
+			public bool Unapply() {
+				if(!this.Applied)
+					return false;
+
+				undoFix?.Invoke();
+				return this.Applied = false;
+			}
+		}
 
 		private readonly List<ExtraFix> extraFixes = [];
 		private readonly List<IConfigEntryChangeObserver> itemFixConfigEntries = [];
@@ -55,6 +73,11 @@ namespace StackFix.Items {
 		}
 
 		public void Cleanup() {
+			if(!this.Initialized)
+				return;
+
+			this.Initialized = false;
+
 #if DEBUG
 			string name = this.GetType().Name;
 			Plugin.Logging.LogDebug($"Unsubscribing fix '{name}' from general Plugin events...");
@@ -69,13 +92,7 @@ namespace StackFix.Items {
 			foreach(IConfigEntryChangeObserver configEntry in this.itemFixConfigEntries)
 				configEntry.UnobserveConfigEntryChanged(this.ConfigEntry_SettingChanged);
 
-			try {
-				this.InnerUnapplyFix();
-			} catch {
-
-			}
-
-			this.Initialized = false;
+			this.UnapplyFix();
 		}
 
 		public abstract void RegisterSettings(BaseUnityPlugin plugin);
@@ -133,12 +150,6 @@ namespace StackFix.Items {
 				return;
 
 			this.InnerUnapplyFix();
-
-#if DEBUG
-			string name = this.GetType().Name;
-			Plugin.Logging.LogDebug($"Fix '{name}' has been unapplied.");
-#endif
-			this.Applied = false;
 		}
 
 		private void InnerUnapplyFix() {
@@ -156,7 +167,7 @@ namespace StackFix.Items {
 #if DEBUG
 			Plugin.Logging.LogDebug($"Unapplying fix '{name}' extras...");
 #endif
-			this.UnapplyExtras();
+			this.TryUnapplyExtras();
 
 #if DEBUG
 			Plugin.Logging.LogDebug($"Unapplying fix '{name}' description overlays...");
@@ -168,18 +179,21 @@ namespace StackFix.Items {
 #endif
 			this.UnapplyHooks();
 
-			//TODO: apply and unapply LookingGlass stats on enable/disable somehow too?
+#if DEBUG
+			Plugin.Logging.LogDebug($"Fix '{name}' has been unapplied.");
+#endif
+			this.Applied = false;
 		}
 
 		private void ApplyExtras() {
 			foreach(ExtraFix extraFix in this.extraFixes)
-				extraFix.ToDo?.Invoke();
+				extraFix.Apply();
 		}
 
-		private void UnapplyExtras() {
-			foreach(ExtraFix undoFix in this.extraFixes.AsEnumerable().Reverse())
+		private void TryUnapplyExtras() {
+			foreach(ExtraFix extraFix in this.extraFixes.AsEnumerable().Reverse())
 				try {
-					undoFix.ToUndo?.Invoke();
+					extraFix.Unapply();
 				} catch(Exception ex) {
 					Plugin.Logging.LogError(ex);
 				}
@@ -212,7 +226,7 @@ namespace StackFix.Items {
 				return;
 
 			foreach(LanguageAPI.LanguageOverlay descToken in this.descriptionOverlays)
-				descToken.Remove();
+				descToken?.Remove();
 
 			this.descriptionOverlays.Clear();
 		}
@@ -229,6 +243,10 @@ namespace StackFix.Items {
 
 		private void UnregisterLookingGlassStats() {
 			LookingGlassCompat.RemoveItem(this.ItemDef);
+		}
+
+		public void Dispose() {
+			this.Cleanup();
 		}
 	}
 }

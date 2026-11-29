@@ -15,7 +15,7 @@ using System.Collections.Generic;
 using System.Reflection;
 
 namespace StackFix.Items.Impl {
-	internal sealed class NetworkedSuffering: ItemFix, IDisposable {
+	internal sealed class NetworkedSuffering: ItemFix {
 		private const int VANILLA_VIRUS_SPREAD_COUNT_BASE = 4;
 		private const int VANILLA_VIRUS_SPREAD_COUNT_STACK = 2;
 		private const float VANILLA_VIRUS_DAMAGE_BASE = 0.45f;
@@ -110,6 +110,8 @@ namespace StackFix.Items.Impl {
 		}
 
 		private void SharedSufferingItemBehaviour_CurrentMax(ILContext il) {
+			//FIXME: doesn't get applied/unapplied properly; must investigate further
+
 			il.Body.Instructions.Clear();
 
 			ILCursor cursor = new(il);
@@ -170,10 +172,6 @@ namespace StackFix.Items.Impl {
 			float totalPercent = ItemStacking.Linear(initial, perStack, itemCount);
 
 			return totalPercent * 0.01f;
-		}
-
-		public void Dispose() {
-			this.UninstallCurrentMaxHook();
 		}
 	}
 }
