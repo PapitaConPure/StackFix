@@ -22,7 +22,57 @@ namespace StackFix.Items {
 
 		public bool Enabled => Plugin.Enabled.Value && this.FixEnabled.Value;
 
+		public bool Initialized { get; private set; }
+
 		public bool Applied { get; private set; }
+
+		public void Initialize() {
+			if(this.Initialized)
+				return;
+
+#if DEBUG
+			string name = this.GetType().Name;
+			Plugin.Logging.LogDebug($"Listening to general Plugin events from fix '{name}'...");
+#endif
+			Plugin.Enabled.SettingChanged          += this.ConfigEntry_SettingChanged;
+			Plugin.ShowStackingType.SettingChanged += this.ConfigEntry_SettingChanged;
+			Plugin.StackingFormat.SettingChanged   += this.ConfigEntry_SettingChanged;
+
+#if DEBUG
+			Plugin.Logging.LogDebug($"Registering fix '{name}' config entries...");
+#endif
+			foreach(IConfigEntryChangeObserver configEntry in this.itemFixConfigEntries)
+				configEntry.ObserveConfigEntryChanged(this.ConfigEntry_SettingChanged);
+
+			this.Initialized = true;
+
+			try {
+				this.UpdateState();
+			} catch {
+				this.Cleanup();
+				throw;
+			}
+		}
+
+		public void Cleanup() {
+#if DEBUG
+			string name = this.GetType().Name;
+			Plugin.Logging.LogDebug($"Unsubscribing fix '{name}' from general Plugin events...");
+#endif
+			Plugin.Enabled.SettingChanged          -= this.ConfigEntry_SettingChanged;
+			Plugin.ShowStackingType.SettingChanged -= this.ConfigEntry_SettingChanged;
+			Plugin.StackingFormat.SettingChanged   -= this.ConfigEntry_SettingChanged;
+
+#if DEBUG
+			Plugin.Logging.LogDebug($"Unregistering fix '{name}' config entries...");
+#endif
+			foreach(IConfigEntryChangeObserver configEntry in this.itemFixConfigEntries)
+				configEntry.UnobserveConfigEntryChanged(this.ConfigEntry_SettingChanged);
+
+			this.UnapplyFix();
+
+			this.Initialized = false;
+		}
 
 		public abstract void RegisterSettings(BaseUnityPlugin plugin);
 
@@ -54,19 +104,6 @@ namespace StackFix.Items {
 				this.ApplyExtras();
 
 #if DEBUG
-				Plugin.Logging.LogDebug($"Listening to general Plugin events from fix '{name}'...");
-#endif
-				Plugin.Enabled.SettingChanged          += this.ConfigEntry_SettingChanged;
-				Plugin.ShowStackingType.SettingChanged += this.ConfigEntry_SettingChanged;
-				Plugin.StackingFormat.SettingChanged   += this.ConfigEntry_SettingChanged;
-
-#if DEBUG
-				Plugin.Logging.LogDebug($"Registering fix '{name}' config entries...");
-#endif
-				foreach(IConfigEntryChangeObserver configEntry in this.itemFixConfigEntries)
-					configEntry.ObserveConfigEntryChanged(this.ConfigEntry_SettingChanged);
-
-#if DEBUG
 				Plugin.Logging.LogDebug($"Fix '{name}' has been applied.");
 #endif
 				this.Applied = true;
@@ -96,9 +133,9 @@ namespace StackFix.Items {
 		private void InnerUnapplyFix() {
 #if DEBUG
 			string name = this.GetType().Name;
-			Plugin.Logging.LogDebug($"Unapplying fix '{name}' hooks...");
+			Plugin.Logging.LogDebug($"Unapplying fix '{name}' extras...");
 #endif
-			this.UnapplyHooks();
+			this.UnapplyExtras();
 
 #if DEBUG
 			Plugin.Logging.LogDebug($"Unapplying fix '{name}' description overlays...");
@@ -106,22 +143,11 @@ namespace StackFix.Items {
 			this.UnapplyDescriptionOverlays();
 
 #if DEBUG
-			Plugin.Logging.LogDebug($"Unapplying fix '{name}' extras...");
+			Plugin.Logging.LogDebug($"Unapplying fix '{name}' hooks...");
 #endif
-			this.UnapplyExtras();
+			this.UnapplyHooks();
 
-#if DEBUG
-			Plugin.Logging.LogDebug($"Unsubscribing fix '{name}' from general Plugin events...");
-#endif
-			Plugin.Enabled.SettingChanged          -= this.ConfigEntry_SettingChanged;
-			Plugin.ShowStackingType.SettingChanged -= this.ConfigEntry_SettingChanged;
-			Plugin.StackingFormat.SettingChanged   -= this.ConfigEntry_SettingChanged;
-
-#if DEBUG
-			Plugin.Logging.LogDebug($"Unregistering fix '{name}' config entries...");
-#endif
-			foreach(IConfigEntryChangeObserver configEntry in this.itemFixConfigEntries)
-				configEntry.UnobserveConfigEntryChanged(this.ConfigEntry_SettingChanged);
+			//TODO: apply and unapply LookingGlass stats on enable/disable somehow too?
 		}
 
 		private void ApplyExtras() {
@@ -142,7 +168,18 @@ namespace StackFix.Items {
 			this.extraFixes.Add(new(doFix, undoFix));
 		}
 
-		private void ConfigEntry_SettingChanged(object sender, EventArgs e) => this.ApplyDescriptionOverlays();
+		private void ConfigEntry_SettingChanged(object sender, EventArgs e) => this.UpdateState();
+
+		private void UpdateState() {
+			if(this.Enabled) {
+				if(!this.Applied)
+					this.ApplyFix();
+				else
+					this.ApplyDescriptionOverlays();
+			} else if(this.Applied) {
+				this.UnapplyFix();
+			}
+		}
 
 		private void ApplyDescriptionOverlays() {
 			this.UnapplyDescriptionOverlays();

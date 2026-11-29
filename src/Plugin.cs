@@ -53,6 +53,9 @@ namespace StackFix {
 
 			this.MeasureAction("Register Settings", this.RegisterSettings);
 			this.ListenToExtraEvents();
+
+			this.TryRegisterRiskOfOptionsOnAwake();
+
 			ItemCatalog.availability.CallWhenAvailable(this.OnItemAvailability);
 
 			stopwatch.Stop();
@@ -62,9 +65,9 @@ namespace StackFix {
 		private void OnItemAvailability() {
 			Stopwatch stopwatch = Stopwatch.StartNew();
 
-			this.MeasureAction("Apply Item Fixes", this.TryApplyItemFixes);
+			this.MeasureAction("Apply Item Fixes", this.TryInitializeItemFixes);
 
-			this.TryRegisterRiskOfOptions();
+			this.TryRegisterRiskOfOptionsOnItemCatalogAvailable();
 			this.TryRegisterLookingGlass();
 
 			stopwatch.Stop();
@@ -73,7 +76,7 @@ namespace StackFix {
 
 		public void OnDestroy() {
 			this.TryUnregisterLookingGlass();
-			this.MeasureAction("Unapply Item Fixes", this.TryUnapplyItemFixes);
+			this.MeasureAction("Unapply Item Fixes", this.TryCleanupItemFixes);
 
 			ModSettings.OnDestroy();
 
@@ -93,23 +96,26 @@ namespace StackFix {
 			Megumin = ModSettings.Megumin.RegisterFor(this);
 		}
 
-		private void TryApplyItemFixes() {
+		private void TryInitializeItemFixes() {
 			foreach(IItemFix itemFix in this.ItemFixes)
 				try {
-					itemFix.ApplyFix();
+					itemFix.Initialize();
 				} catch(ILSeekException ex) {
 					this.Logger.LogError(ex);
 					this.Logger.LogWarning($"Item fix '{itemFix}' was skipped because of an unresolved IL mismatch.");
 				} catch(MissingMethodException ex) {
 					this.Logger.LogError(ex);
 					this.Logger.LogWarning($"Item fix '{itemFix}' was skipped because of a missing IL method.");
+				} catch(Exception ex) {
+					this.Logger.LogError(ex);
+					this.Logger.LogWarning($"Failed to initialize item fix '{itemFix}'.");
 				}
 		}
 
-		private void TryUnapplyItemFixes() {
+		private void TryCleanupItemFixes() {
 			foreach(IItemFix itemFix in this.ItemFixes)
 				try {
-					itemFix.UnapplyFix();
+					itemFix.Cleanup();
 
 					if(itemFix is IDisposable toBeDisposed)
 						toBeDisposed.Dispose();
@@ -125,7 +131,7 @@ namespace StackFix {
 				}
 		}
 
-		private void TryRegisterRiskOfOptions() {
+		private void TryRegisterRiskOfOptionsOnAwake() {
 			if(!RiskOfOptionsCompat.Installed)
 				return;
 
@@ -142,18 +148,36 @@ namespace StackFix {
 				RiskOfOptionsCompat.AddCheckboxOption(ModSettings.ShowStackingType);
 				RiskOfOptionsCompat.AddTextInputOption(ModSettings.StackingFormat);
 
+#if DEBUG
+				this.Logger.LogDebug("Risk Of Options support partially initialized! Awaiting item catalog availability for the rest...");
+#endif
+			} catch(Exception ex) {
+				this.Logger.LogError(ex);
+				this.Logger.LogWarning($"Could not register Risk Of Options settings.");
+			}
+		}
+
+		private void TryRegisterRiskOfOptionsOnItemCatalogAvailable() {
+			if(!RiskOfOptionsCompat.Installed)
+				return;
+
+#if DEBUG
+			this.Logger.LogDebug("Risk Of Options is installed. Trying to add remaining settings now that the item catalog is available...");
+#endif
+
+			try {
 				foreach(IItemFix itemFix in this.ItemFixes)
-					if(itemFix.Applied)
+					if(itemFix.Initialized)
 						itemFix.RegisterRiskOfOptionsSettings();
 
 				RiskOfOptionsCompat.AddChoiceOption(ModSettings.Megumin);
 
 #if DEBUG
-				this.Logger.LogDebug("Risk Of Options support initialized!");
+				this.Logger.LogDebug("Risk Of Options support fully initialized!");
 #endif
 			} catch(Exception ex) {
 				this.Logger.LogError(ex);
-				this.Logger.LogWarning($"Could not register Risk Of Options settings.");
+				this.Logger.LogWarning($"Could not register remaining Risk Of Options settings.");
 			}
 		}
 
@@ -162,14 +186,10 @@ namespace StackFix {
 				return;
 
 #if DEBUG
-			this.Logger.LogDebug("LookingGlass is installed and support will be initialized when items catalog is ready.");
+			this.Logger.LogDebug("LookingGlass is installed. Trying to initialize support...");
 #endif
 
 			try {
-#if DEBUG
-				this.Logger.LogDebug("Trying to initialize LookingGlass support...");
-#endif
-
 				foreach(IItemFix itemFix in this.ItemFixes)
 					if(itemFix.Applied)
 						itemFix.RegisterLookingGlassStats();
