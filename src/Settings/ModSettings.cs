@@ -1,4 +1,5 @@
 ﻿using ConfigEntryExt;
+using StackFix.Items;
 using StackFix.Utils;
 using System;
 using System.Collections.Generic;
@@ -9,11 +10,22 @@ namespace StackFix.Settings {
 	internal static partial class ModSettings {
 		private static readonly Regex descModifierRegex = new(@"</?style(?:=[^>]*)?>", RegexOptions.Compiled);
 
-		internal static void Awake() {
+		internal static void Initialize() {
+			Plugin instance = Plugin.Instance;
+
 			DescriptionModifiers.Register(description => descModifierRegex.Replace(description, ""));
+
+			Plugin.Enabled          = Enabled.RegisterFor(instance);
+			Plugin.ShowStackingType = ShowStackingType.RegisterFor(instance);
+			Plugin.StackingFormat   = StackingFormat.RegisterFor(instance);
+
+			foreach(IItemFix itemFix in ItemFixManager.ItemFixes)
+				itemFix.RegisterSettings(instance);
+
+			Plugin.Megumin = Megumin.RegisterFor(instance);
 		}
 
-		internal static void OnDestroy() {
+		internal static void Cleanup() {
 			DescriptionModifiers.Clear();
 		}
 

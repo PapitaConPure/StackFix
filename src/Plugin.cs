@@ -4,7 +4,6 @@ using R2API.Utils;
 using RoR2;
 using StackFix.Compat;
 using StackFix.Items;
-using StackFix.Items.Impl;
 using StackFix.Settings;
 using StackFix.Utils;
 using System;
@@ -25,31 +24,13 @@ namespace StackFix {
 		private static Plugin instance;
 		public static Plugin Instance => instance;
 
-		private readonly IItemFix[] ItemFixes = [
-			//White
-			new BolsteringLantern(),
-			new ChronicExpansion(),
-			new EclipseLite(),
-			new WarpedEcho(),
-			//Green
-			new BoxOfDynamite(),
-			new BreachingFin(),
-			new ChanceDoll(),
-			new FaradaySpur(),
-			new LuminousShot(),
-			new PrayerBeads(),
-			//Red
-			new NetworkedSuffering(),
-			new SonorousWhispers(),
-		];
-
 		public void Awake() {
 			SingletonHelper.Assign(ref instance, this);
 
 			Stopwatch stopwatch = Stopwatch.StartNew();
 
 			Log.Initialize(this.Logger);
-			this.MeasureActionIfDebug("Register Settings", this.RegisterSettings);
+			Log.MeasureActionIfDebug("Initialize Settings", ModSettings.Initialize);
 			this.ListenToExtraEvents();
 
 			this.TryRegisterRiskOfOptionsOnAwake();
@@ -63,7 +44,7 @@ namespace StackFix {
 		private void OnItemAvailability() {
 			Stopwatch stopwatch = Stopwatch.StartNew();
 
-			this.MeasureActionIfDebug("Apply Item Fixes", this.TryInitializeItemFixes);
+			Log.MeasureActionIfDebug("Apply Item Fixes", ItemFixManager.TryInitializeItemFixes);
 
 			this.TryRegisterRiskOfOptionsOnItemCatalogAvailable();
 
@@ -74,53 +55,21 @@ namespace StackFix {
 		public void OnDestroy() {
 			Stopwatch stopwatch = Stopwatch.StartNew();
 
-			this.MeasureActionIfDebug("Unapply Item Fixes", this.TryCleanupItemFixes);
+			Log.MeasureActionIfDebug("Unapply Item Fixes", ItemFixManager.TryCleanupItemFixes);
 
-			ModSettings.OnDestroy();
+			ModSettings.Cleanup();
 
 			stopwatch.Stop();
-			Log.Info($"{PluginInfo.PLUGIN_NAME} {PluginInfo.PLUGIN_VERSION} cleaned up fixes and compatibility in {stopwatch.ElapsedMilliseconds}ms.");
+			Log.Info($"{PluginInfo.PLUGIN_NAME} {PluginInfo.PLUGIN_VERSION} cleaned up in {stopwatch.ElapsedMilliseconds}ms.");
 
 			SingletonHelper.Unassign(ref instance, this);
 		}
 
-		private void RegisterSettings() {
-			ModSettings.Awake();
-
-			Enabled          = ModSettings.Enabled.RegisterFor(this);
-			ShowStackingType = ModSettings.ShowStackingType.RegisterFor(this);
-			StackingFormat   = ModSettings.StackingFormat.RegisterFor(this);
-
-			foreach(IItemFix itemFix in this.ItemFixes)
-				itemFix.RegisterSettings(this);
-
-			Megumin = ModSettings.Megumin.RegisterFor(this);
-		}
-
-		private void TryInitializeItemFixes() {
-			foreach(IItemFix itemFix in this.ItemFixes)
-				try {
-					itemFix.Initialize();
-				} catch(MissingMethodException ex) {
-					Log.Error(ex);
-					Log.Warning($"Item fix '{itemFix}' was skipped because of a missing IL method.");
-				} catch(Exception ex) {
-					Log.Error(ex);
-					Log.Warning($"Failed to initialize item fix '{itemFix}'.");
-				}
-		}
-
-		private void TryCleanupItemFixes() {
-			foreach(IItemFix itemFix in this.ItemFixes)
-				try {
-					itemFix.Cleanup();
-				} catch(MissingMethodException ex) {
-					Log.Error(ex);
-					Log.Warning($"Item fix '{itemFix}' couldn't be unapplied because of a missing IL method. It is highly recommended to restart the game.");
-				} catch(Exception ex) {
-					Log.Error(ex);
-					Log.Warning($"Failed to unapply item fix '{itemFix}' due to an unexpected, unknown error. It is highly recommended to restart the game.");
-				}
+		private void ListenToExtraEvents() {
+			Enabled.SettingChanged += delegate {
+				if(Run.instance)
+					PickupDropTable.RegenerateAll(Run.instance);
+			};
 		}
 
 		private void TryRegisterRiskOfOptionsOnAwake() {
@@ -152,7 +101,7 @@ namespace StackFix {
 			Log.Debug("Risk Of Options is installed. Trying to add remaining settings now that the item catalog is available...");
 
 			try {
-				foreach(IItemFix itemFix in this.ItemFixes)
+				foreach(IItemFix itemFix in ItemFixManager.ItemFixes)
 					if(itemFix.Initialized)
 						itemFix.RegisterRiskOfOptionsSettings();
 
@@ -163,27 +112,6 @@ namespace StackFix {
 				Log.Error(ex);
 				Log.Warning($"Could not register remaining Risk Of Options settings.");
 			}
-		}
-
-		private void ListenToExtraEvents() {
-			Enabled.SettingChanged += this.Enabled_SettingChanged;
-		}
-
-		private void Enabled_SettingChanged(object sender, EventArgs e) {
-			if(Run.instance)
-				PickupDropTable.RegenerateAll(Run.instance);
-		}
-
-		private void MeasureActionIfDebug(string name, Action action) {
-#if DEBUG
-			Stopwatch actionTime = Stopwatch.StartNew();
-			action();
-			actionTime.Stop();
-
-			Log.Info($"Completed action: '{name}', in {actionTime.ElapsedMilliseconds}ms.");
-#else
-			action();
-#endif
 		}
 	}
 }

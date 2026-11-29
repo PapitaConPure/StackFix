@@ -1,4 +1,5 @@
 ﻿using BepInEx.Logging;
+using System;
 using System.Diagnostics;
 
 namespace StackFix.Utils {
@@ -37,6 +38,18 @@ namespace StackFix.Utils {
 
 		public static void Fatal(object data) {
 			LogSource.LogFatal(data);
+		}
+
+		public static void MeasureActionIfDebug(string name, Action action) {
+#if DEBUG
+			Stopwatch actionTime = Stopwatch.StartNew();
+			action();
+			actionTime.Stop();
+
+			Info($"Completed action: '{name}', in {actionTime.ElapsedMilliseconds}ms.");
+#else
+			action();
+#endif
 		}
 	}
 }
