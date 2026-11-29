@@ -21,6 +21,7 @@ namespace StackFix {
 		internal static ConfigEntry<ModSettings.Megu> Megumin;
 
 		private static Plugin instance;
+
 		public static Plugin Instance => instance;
 
 		public void Awake() {
