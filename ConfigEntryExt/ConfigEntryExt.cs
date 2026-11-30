@@ -34,12 +34,12 @@ namespace ConfigEntryExt {
 				ConfigEntry<TValue> oldEntry = null;
 
 				try {
-					plugin.Config.Bind(previousName.Section, previousName.Key, default(TValue));
+					plugin.Config.Bind(previousName.Section, previousName.Key, this.Default);
 				} catch {
 					oldEntry = null;
 				}
 
-				if(oldEntry != null && oldEntry.Value.CompareTo(default(TValue)) != 0)
+				if(oldEntry != null && oldEntry.Value.CompareTo(this.Default) != 0)
 					this.ConfigEntry.Value = oldEntry.Value;
 			}
 
