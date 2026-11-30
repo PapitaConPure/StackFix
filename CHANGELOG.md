@@ -1,3 +1,10 @@
+### v2.6.1
+* Made it so that item fix toggles completely unapply their respective changes when disabled ("true disable") to improve compatibility.
+* Improved logging yet again.
+* The changes above came with a decently sized refactor. I tested the thing like a rampant schizo, but there may still be bugs!! Please report if you read this and think you found one. Thank you, I love you <3
+* Made it so that the NetworkedSuffering item fix doesn't remove IL instructions. Finally! Free of Removes! Yay!! Woohoo!! Yeah!!!!! Woooo!!!!! Yeahhh!!!!!!!!
+* No but like really I'm gonna be so damn sad if a bug slips through after testing for so damn long with no issues.
+
 ### v2.6.0
 * Added "Stacking Type Display Format" setting to "General" section.
 * Improved Risk of Options descriptions.
