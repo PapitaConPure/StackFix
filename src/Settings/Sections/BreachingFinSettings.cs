@@ -36,7 +36,7 @@ namespace StackFix.Settings {
 			description: Paragraph(
 				"Percentage of airborne increased damage per launch for the first stack.",
 				Vanilla(10f),
-				Note("If playing with Quality Mod, this setting may override or be overriden by Quality variants of the item.")),
+				Note("If playing with Quality Mod, this setting may override or be overriden by Quality variants of the item. If you find that problematic, disable this fix in the General section.")),
 			defaultValue: 10f,
 			constraint: new(Min: 2f, Max: 20f));
 
@@ -46,7 +46,7 @@ namespace StackFix.Settings {
 			description: Paragraph(
 				"Additional percentage of airborne increased damage per launch for every subsequent stack.",
 				Vanilla(0f),
-				Note("If playing with Quality Mod, this setting may override or be overriden by Quality variants of the item.")),
+				Note("If playing with Quality Mod, this setting may override or be overriden by Quality variants of the item. If you find that problematic, disable this fix in the General section.")),
 			defaultValue: 2f,
 			constraint: new(Min: 0f, Max: 10f));
 
