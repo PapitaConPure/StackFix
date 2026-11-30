@@ -1,6 +1,5 @@
 ﻿using BepInEx;
 using BepInEx.Configuration;
-using BepInEx.Logging;
 using ConfigEntryExt;
 using MonoMod.Cil;
 using R2API;
@@ -10,7 +9,6 @@ using StackFix.Utils;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Reflection;
 
 namespace StackFix.Items {
 	internal abstract class ItemFix: IItemFix, IDisposable {
