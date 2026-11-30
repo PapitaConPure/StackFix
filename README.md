@@ -214,30 +214,40 @@ Megumin.
 If something breaks real bad, there's some incompatibility you think I should know about, you think I'm very bad at explaining shit (I am), or you want to communicate whatever doesn't fall into those categories, feel free to reach out (please be nice or I'll cry).
 * Discord: `papitaconpure`
 
-## Compatibility notes
-I played one long run with this mod and some QoL mods in multiplayer and everything seemed to work.
+## Compatibility Notes
+I played two long runs with this mod and some QoL mods in multiplayer and everything seemed to work.
 
 If any single item breaks because of another mod or something, you can disable the individual fix. If that doesn't work either, please do let me know.
 
 If you suspect there's a problem with this mod but you're playing with AI-generated mods, try disabling those first to see if the issue goes away, as AI-generated mods don't usually consider compatibility.
 
-### ItemQualities
-From what I've tested, the effects of this mod get applied to `Goorakh-Quality`'s quality item variants. I went ahead and applied this mod's modified vanilla descriptions to every quality variant of items that this mod has tweaked to reflect this.
+### Item Fix Toggles
+When you turn off an item fix ("Fix X" toggles under "General" section) or the entire mod ("Enable Mod" toggle under "General" section), the underlying associated changes get completely undone. This should help tremendously with compatibility with other mods that may conflict with this one. It should also negligibly improve performance and the next startup's loading times, although this is not the main focus. Of course, when you enable an item fix again, the changes get properly reapplied.
 
-As of now, there's a single conflict that you should be aware of:
-* **Breaching Fin**: base damage and stack damage.
-* I'll report more conflicts as they appear.
+#### In-game configuration
+You may experience small hiccups when enabling or disabling fixes (or the entire mod) in-game. If you have a huge mod profile, the hiccups may last longer. This is because in order to 'unapply' changes, the entire mod chain needs to be reconstructed without the 'unapplied' change. Applying the changes also takes a split second just in general. Don't worry though, it doesn't affect gameplay or other settings. It's just these toggles that need to do a lot of work.
+
+**Tip**: wanna enable or disable a lot of item fixes in-game? Try first disabling "Enable Mod", doing your thing, and then turning "Enable Mod" back on again! You'll notice the item fix toggles respond instantly while the entire mod is disabled, because they have no extra work to do. Even better: if you already know what you want to enable/disable before opening the game, just do it before that!
+
+### ItemQualities
+From what I've tested, the effects of this mod get applied to `Goorakh-Quality`'s quality item variants! I went ahead and applied this mod's modified vanilla descriptions to every quality variant of items that this mod has tweaked to reflect this.
+
+Please keep in mind: this mod doesn't implement stacking tweaks for quality variants' unique effects. It only tweaks the 'base effects' those variants rely on.
+
+Here's my list of known conflicts with Quality variants. If any of these are a problem for you, try disabling the associated item fix:
+* **Breaching Fin**: base damage and stack damage
+* I'll report more conflicts as they appear or as I find them.
 
 ### Nerd
 I've never really worked with IL Hooks nor overriden any item behavior before. I mess with as small a portion of IL code as possible, so I don't think networking/compat should be much of an issue, but I did make it so that everyone must have the mod with the same version just in case. You never know.
 
 I assume shit may break if:
 * Another mod removes an entire IL section this mod expects to match for an item fix.
-* This mod removes an entire IL section another mod expects to match (I try not to remove instructions if possible).
+* This mod removes an entire IL section another mod expects to match (currently, the mod doesn't remove any instructions! Yay!).
 * Another mod tries to match a very specific sequence of IL code this mod has already modified.
 * This mod tries to match a very specific sequence of IL code another mod has already modified.
 
-If any one item fix fails because of an IL mismatch, the other item fixes should still work. I don't yet communicate when an item fix fails outside of logs, though. I'm still figuring that out.
+If any one item fix fails because of an IL mismatch, the other item fixes should still work. Keep your BepInEx console open if you suspect an item fix may have failed, and please let me know if you think it's my fault!
 
 ## Changelog
 Read the thing on [Thunderstore](https://thunderstore.io/c/riskofrain2/p/PapitaConPure/StackFix/changelog) or [GitHub](https://github.com/PapitaConPure/StackFix/blob/master/CHANGELOG.md).
