@@ -222,10 +222,8 @@ namespace StackFix.Items.Impl {
 				found = true;
 			}
 
-			if(!found) {
+			if(!found)
 				this.LogILMismatch(il, "delayedDamageRefreshTime", nameof(CharacterBody.UpdateDelayedDamage));
-				return;
-			}
 		}
 
 		private float ModifyCooldown(float cooldown, CharacterBody body) {
