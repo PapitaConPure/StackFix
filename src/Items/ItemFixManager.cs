@@ -1,4 +1,5 @@
-﻿using StackFix.Items.Impl;
+﻿using StackFix.Compat;
+using StackFix.Items.Impl;
 using StackFix.Utils;
 using System;
 using System.Collections.Generic;
@@ -27,6 +28,8 @@ namespace StackFix.Items {
 		public static IReadOnlyList<IItemFix> ItemFixes { get; } = Array.AsReadOnly(itemFixes);
 
 		public static void TryInitializeItemFixes() {
+			TryStoreOriginalQualityItemDescriptions();
+
 			foreach(IItemFix itemFix in itemFixes)
 				try {
 					itemFix.Initialize();
@@ -53,6 +56,17 @@ namespace StackFix.Items {
 			foreach(IItemFix itemFix in itemFixes)
 				if(itemFix.Initialized)
 					itemFix.RegisterRiskOfOptionsSettings();
+		}
+
+		/// <summary>
+		/// Should be called after item catalog availability, before item fixes are applied for the first time.
+		/// </summary>
+		private static void TryStoreOriginalQualityItemDescriptions() {
+			if(!ItemQualitiesCompat.Installed)
+				return;
+
+			foreach(IItemFix itemFix in itemFixes)
+				ItemQualitiesCompat.StoreOriginalDescriptions(itemFix.ItemDef);
 		}
 	}
 }

@@ -10,7 +10,7 @@ namespace StackFix.Compat {
 	internal class ItemQualitiesCompat {
 		public const string GUID = "com.Gorakh.ItemQualities";
 
-		private static readonly Dictionary<string, string> vanillaDescriptions = [];
+		private static readonly Dictionary<string, string> originalDescriptions = [];
 
 		public static bool Installed => BepInEx.Bootstrap.Chainloader.PluginInfos.ContainsKey(GUID);
 
@@ -31,10 +31,13 @@ namespace StackFix.Compat {
 			for(QualityTier qualityTier = 0; qualityTier < QualityTier.Count; qualityTier++) {
 				string qualityTierName = qualityTier.ToString().ToUpper();
 				string qualityToken = $"ITEM_{itemDefName}_{qualityTierName}_DESC";
-				string qualityDescription = SaveOrRestoreVanillaDescription(qualityToken);
-				Log.Debug($"qualityDescription = {qualityDescription}");
 
-				string finalDescription = ReplacementPattern.ApplyOrdered(qualityDescription, patterns);
+				if(!TryRestoreOriginalDescription(qualityToken, out string originalDescription))
+					break;
+
+				Log.Debug($"originalDescription = {originalDescription}");
+
+				string finalDescription = ReplacementPattern.ApplyOrdered(originalDescription, patterns);
 				Log.Debug($"finalDescription = {finalDescription}");
 
 				overlays.Add(LanguageAPI.AddOverlay(qualityToken, finalDescription));
@@ -58,14 +61,18 @@ namespace StackFix.Compat {
 			for(QualityTier qualityTier = 0; qualityTier < QualityTier.Count; qualityTier++) {
 				string qualityTierName = qualityTier.ToString().ToUpper();
 				string qualityToken = $"ITEM_{strippedItemToken}_{qualityTierName}_DESC";
-				string qualityDescription = SaveOrRestoreVanillaDescription(qualityToken);
 
-				if(!qualityDescription.Contains("{0}"))
-					throw new InvalidOperationException(
+				if(!TryRestoreOriginalDescription(qualityToken, out string originalDescription))
+					break;
+
+				if(!originalDescription.Contains("{0}")) {
+					Log.Error(
 						$"Cannot replace zeroth format replacement indicator (\"{{0}}\") for ItemQualities description token: '{qualityToken}' " +
-						$"for item: '{strippedItemToken}', quality: '{qualityTierName}'\nDescription was:\n\"{qualityDescription}\"");
+						$"for item: '{strippedItemToken}', quality: '{qualityTierName}'\nDescription was:\n\"{originalDescription}\"");
+					break;
+				}
 
-				string finalDescription = string.Format(qualityDescription, zeroFormatReplacementDescription);
+				string finalDescription = string.Format(originalDescription, zeroFormatReplacementDescription);
 
 				overlays.Add(LanguageAPI.AddOverlay(qualityToken, finalDescription));
 			}
@@ -73,23 +80,43 @@ namespace StackFix.Compat {
 			return overlays;
 		}
 
+		/// <summary>
+		/// Must be called before ItemQualities processes descriptions.
+		/// </summary>
+		/// <param name="itemDef"></param>
+		/// <exception cref="InvalidOperationException"></exception>
 		[MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
-		private static string SaveOrRestoreVanillaDescription(string qualityToken) {
-			bool descriptionExists = vanillaDescriptions.TryGetValue(qualityToken, out string restoredDescription);
+		public static bool StoreOriginalDescriptions(ItemDef itemDef) {
+			string strippedItemToken = itemDef.name.ToUpper();
 
-			if(descriptionExists) {
-				Log.Debug($"Restored original ItemQualities description for token: {qualityToken}");
-				return restoredDescription;
+			for(QualityTier qualityTier = 0; qualityTier < QualityTier.Count; qualityTier++) {
+				string qualityTierName = qualityTier.ToString().ToUpper();
+				string qualityToken = $"ITEM_{strippedItemToken}_{qualityTierName}_DESC";
+
+				string originalDescription = Language.english.GetLocalizedStringByToken(qualityToken);
+
+				if(string.IsNullOrWhiteSpace(originalDescription)) {
+					Log.Warning($"Couldn't get original ItemQualities description for token: '{qualityToken}'");
+					return false;
+				}
+
+				originalDescriptions.Add(qualityToken, originalDescription);
+				Log.Debug($"Stored original ItemQualities description for token: '{qualityToken}'");
 			}
 
-			string vanillaDescription = Language.english.GetLocalizedStringByToken(qualityToken)
-				?? throw new InvalidOperationException(
-					$"Couldn't get original ItemQualities description for token: '{qualityToken}'");
+			return true;
+		}
 
-			vanillaDescriptions.Add(qualityToken, vanillaDescription);
+		[MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
+		private static bool TryRestoreOriginalDescription(string qualityToken, out string originalDescription) {
+			bool descriptionExists = originalDescriptions.TryGetValue(qualityToken, out originalDescription);
 
-			Log.Debug($"Stored original ItemQualities description for token: '{qualityToken}'");
-			return vanillaDescription;
+			if(descriptionExists)
+				Log.Debug($"Restored original ItemQualities description for token: {qualityToken}");
+			else
+				Log.Warning($"Failed to find a previously stored original ItemQualities description for token: {qualityToken}.");
+
+			return descriptionExists;
 		}
 	}
 }
