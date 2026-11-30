@@ -66,7 +66,7 @@ namespace StackFix.Items {
 				return;
 
 			foreach(IItemFix itemFix in itemFixes)
-				ItemQualitiesCompat.StoreOriginalDescriptions(itemFix.ItemDef);
+				ItemQualitiesCompat.StoreOriginalQualityDescriptions(itemFix.ItemDef);
 		}
 	}
 }

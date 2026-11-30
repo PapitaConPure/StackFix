@@ -32,7 +32,7 @@ namespace StackFix.Compat {
 				string qualityTierName = qualityTier.ToString().ToUpper();
 				string qualityToken = $"ITEM_{itemDefName}_{qualityTierName}_DESC";
 
-				if(!TryRestoreOriginalDescription(qualityToken, out string originalDescription))
+				if(!TryRestoreOriginalQualityDescription(qualityToken, out string originalDescription))
 					break;
 
 				Log.Debug($"originalDescription = {originalDescription}");
@@ -62,7 +62,7 @@ namespace StackFix.Compat {
 				string qualityTierName = qualityTier.ToString().ToUpper();
 				string qualityToken = $"ITEM_{strippedItemToken}_{qualityTierName}_DESC";
 
-				if(!TryRestoreOriginalDescription(qualityToken, out string originalDescription))
+				if(!TryRestoreOriginalQualityDescription(qualityToken, out string originalDescription))
 					break;
 
 				if(!originalDescription.Contains("{0}")) {
@@ -86,7 +86,7 @@ namespace StackFix.Compat {
 		/// <param name="itemDef"></param>
 		/// <exception cref="InvalidOperationException"></exception>
 		[MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
-		public static bool StoreOriginalDescriptions(ItemDef itemDef) {
+		public static bool StoreOriginalQualityDescriptions(ItemDef itemDef) {
 			string strippedItemToken = itemDef.name.ToUpper();
 
 			for(QualityTier qualityTier = 0; qualityTier < QualityTier.Count; qualityTier++) {
@@ -108,7 +108,7 @@ namespace StackFix.Compat {
 		}
 
 		[MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
-		private static bool TryRestoreOriginalDescription(string qualityToken, out string originalDescription) {
+		private static bool TryRestoreOriginalQualityDescription(string qualityToken, out string originalDescription) {
 			bool descriptionExists = originalDescriptions.TryGetValue(qualityToken, out originalDescription);
 
 			if(descriptionExists)
