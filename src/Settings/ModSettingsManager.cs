@@ -46,7 +46,7 @@ namespace StackFix.Settings {
 
 			try {
 				RiskOfOptionsCompat.SetModDescription(
-					"Fully configure the initial effect and stacking of a some items! There's also a few other somethings.");
+					"Fully configure the initial effect and stacking of some items! There's also a few other somethings.");
 				RiskOfOptionsCompat.SetModIcon(ModIcon.Load());
 
 				RiskOfOptionsCompat.AddCheckboxOption(ModSettings.Enabled);
