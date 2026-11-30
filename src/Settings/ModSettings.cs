@@ -30,7 +30,7 @@ namespace StackFix.Settings {
 		}
 
 		private static string NoVanilla()
-			=> BasicVanillaFormat(ItD.Danger("N/A"));
+			=> BasicVanillaFormat(ItD.Sub("N/A"));
 
 		private static string Vanilla(bool value)
 			=> BasicVanillaFormat(value ? "On" : "Off");
