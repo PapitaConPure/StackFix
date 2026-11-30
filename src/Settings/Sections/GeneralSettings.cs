@@ -38,7 +38,7 @@ namespace StackFix.Settings {
 		public static readonly ConfigEntryExt<Megu> Megumin = new(
 			section: "Megumin",
 			name: "Megumin",
-			description: "Megumin",
+			description: ItD.Health("Megumin"),
 			defaultValue: Megu.Megumin);
 	}
 }
