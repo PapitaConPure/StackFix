@@ -2,16 +2,13 @@
 using BepInEx.Configuration;
 using Mono.Cecil.Cil;
 using MonoMod.Cil;
-using MonoMod.RuntimeDetour;
 using R2API;
 using RoR2;
 using RoR2.Items;
 using StackFix.Compat;
 using StackFix.Settings;
 using StackFix.Utils;
-using System;
 using System.Collections.Generic;
-using System.Reflection;
 
 namespace StackFix.Items.Impl {
 	internal sealed class NetworkedSuffering: ItemFix {
@@ -23,8 +20,6 @@ namespace StackFix.Items.Impl {
 		private ConfigEntry<int> spreadStack;
 		private ConfigEntry<float> damageBase;
 		private ConfigEntry<float> damageStack;
-
-		private ILHook currentMaxHook;
 
 		public override ItemDef ItemDef => DLC3Content.Items.SharedSuffering;
 
@@ -83,47 +78,51 @@ namespace StackFix.Items.Impl {
 		}
 
 		protected override void ApplyHooks() {
-			this.InstallCurrentMaxHook();
+			IL.RoR2.Items.SharedSufferingItemBehaviour.TryAdd += this.SharedSufferingItemBehaviour_TryAdd;
+			IL.RoR2.Items.SharedSufferingItemBehaviour.UpdateStocks += this.SharedSufferingItemBehaviour_UpdateStocks;
 			IL.RoR2.SharedSufferingManager.SendToDamagePool += this.SharedSufferingManager_SendToDamagePool;
 		}
 
 		protected override void UnapplyHooks() {
 			IL.RoR2.SharedSufferingManager.SendToDamagePool -= this.SharedSufferingManager_SendToDamagePool;
-			this.UninstallCurrentMaxHook();
+			IL.RoR2.Items.SharedSufferingItemBehaviour.UpdateStocks -= this.SharedSufferingItemBehaviour_UpdateStocks;
+			IL.RoR2.Items.SharedSufferingItemBehaviour.TryAdd -= this.SharedSufferingItemBehaviour_TryAdd;
 		}
 
-		private void InstallCurrentMaxHook() {
-			PropertyInfo property = typeof(SharedSufferingItemBehaviour).GetProperty(
-				"currentMax",
-				BindingFlags.Instance | BindingFlags.NonPublic);
-
-			MethodInfo getter = (property?.GetGetMethod(nonPublic: true))
-				?? throw new MissingMethodException(typeof(SharedSufferingItemBehaviour).FullName, "get_currentMax");
-
-			this.currentMaxHook = new ILHook(getter, this.SharedSufferingItemBehaviour_CurrentMax);
-		}
-
-		private void UninstallCurrentMaxHook() {
-			this.currentMaxHook?.Dispose();
-			this.currentMaxHook = null;
-		}
-
-		private void SharedSufferingItemBehaviour_CurrentMax(ILContext il) {
-			//FIXME: doesn't get applied/unapplied properly; must investigate further
-
-			il.Body.Instructions.Clear();
-
+		private void SharedSufferingItemBehaviour_TryAdd(ILContext il) {
 			ILCursor cursor = new(il);
 
+			if(!cursor.TryGotoNext(MoveType.After, instr => instr.MatchCall<SharedSufferingItemBehaviour>("get_currentMax"))) {
+				this.LogILMismatch(il, "currentMax", nameof(SharedSufferingItemBehaviour.TryAdd));
+				return;
+			}
+
 			cursor.Emit(OpCodes.Ldarg_0);
-			cursor.EmitDelegate(this.OverwriteCurrentMax);
-			cursor.Emit(OpCodes.Ret);
+			cursor.EmitDelegate(this.ModifyCurrentMax);
 		}
 
-		private int OverwriteCurrentMax(SharedSufferingItemBehaviour self) {
-			bool enabled = this.Enabled;
-			int initial = enabled ? this.spreadBase.Value : VANILLA_VIRUS_SPREAD_COUNT_BASE;
-			int perStack = enabled ? this.spreadStack.Value : VANILLA_VIRUS_SPREAD_COUNT_STACK;
+		private void SharedSufferingItemBehaviour_UpdateStocks(ILContext il) {
+			ILCursor cursor = new(il);
+
+			bool found = false;
+			while(cursor.TryGotoNext(MoveType.After, instr => instr.MatchCall<SharedSufferingItemBehaviour>("get_currentMax"))) {
+				cursor.Emit(OpCodes.Ldarg_0);
+				cursor.EmitDelegate(this.ModifyCurrentMax);
+				found = true;
+			}
+
+			if(!found)
+				this.LogILMismatch(il, "currentMax", nameof(SharedSufferingItemBehaviour.UpdateStocks));
+		}
+
+		private int ModifyCurrentMax(int currentMax, SharedSufferingItemBehaviour self) {
+			if(self == null) {
+				Log.WarningIfDebug("ModifyCurrentMax was null when trying to modify Networked Suffering current max spread.");
+				return currentMax;
+			}
+
+			int initial = this.spreadBase.Value;
+			int perStack = this.spreadStack.Value;
 
 			return ItemStacking.Linear(initial, perStack, self.stack);
 		}
@@ -131,42 +130,39 @@ namespace StackFix.Items.Impl {
 		private void SharedSufferingManager_SendToDamagePool(ILContext il) {
 			ILCursor cursor = new(il);
 
-			if(!cursor.TryGotoNext(
-				MoveType.Before,
-				x => x.MatchLdarg(0),
-				x => x.MatchLdfld<SharedSufferingManager>("_damageSentToPool"),
-				x => x.MatchMul())) {
-				this.LogILMismatch(il, "damageSentToPool", nameof(SharedSufferingManager.SendToDamagePool));
+			if(!cursor.TryGotoNext(MoveType.After, instr => instr.MatchLdfld<SharedSufferingManager>("_damageSentToPool"))) {
+				this.LogILMismatch(il, "_damageSentToPool", nameof(SharedSufferingManager.SendToDamagePool));
 				return;
 			}
 
-			//TODO: try not to use remove here
-			cursor.RemoveRange(3);
-
-			cursor.Emit(OpCodes.Ldarg_0);
 			cursor.Emit(OpCodes.Ldarg_1);
-
-			cursor.EmitDelegate(this.ModifyDamageMultiplier);
-			cursor.Emit(OpCodes.Mul);
+			cursor.EmitDelegate(this.ModifyDamageFactor);
 		}
 
-		private float ModifyDamageMultiplier(SharedSufferingManager manager, DamageReport report) {
+		private float ModifyDamageFactor(float damageFactor, DamageReport damageReport) {
 			if(!this.Enabled)
-				return manager._damageSentToPool;
+				return damageFactor;
 
-			CharacterBody victimBody = report.victimBody;
+			if(damageReport == null) {
+				Log.WarningIfDebug("DamageReport was null when trying to modify Networked Suffering pooled damage factor.");
+				return damageFactor;
+			}
 
-			if(!victimBody)
-				return manager._damageSentToPool;
+			CharacterBody victim = damageReport.victimBody;
 
-			SharedSufferingBuffController buffController = victimBody.GetComponent<SharedSufferingBuffController>();
+			if(victim == null) {
+				Log.WarningIfDebug("DamageReport victimBody was null when trying to modify Networked Suffering pooled damage factor.");
+				return damageFactor;
+			}
 
-			CharacterBody attackerBody = buffController ? buffController.attacker : null;
+			SharedSufferingBuffController buffController = victim.GetComponent<SharedSufferingBuffController>();
 
-			int itemCount = attackerBody?.inventory?.GetItemCountEffective(DLC3Content.Items.SharedSuffering) ?? 0;
+			CharacterBody attacker = buffController?.attacker;
+
+			int itemCount = attacker?.inventory?.GetItemCountEffective(DLC3Content.Items.SharedSuffering) ?? 0;
 
 			if(itemCount <= 0)
-				return manager._damageSentToPool;
+				return damageFactor;
 
 			float initial = this.damageBase.Value;
 			float perStack = this.damageStack.Value;
