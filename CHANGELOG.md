@@ -1,3 +1,8 @@
+### v2.6.2
+* Increased Chance Doll default initial chance: 25% (practical 20%) → 37% (practical ~27%).
+* Increased Chance Doll default chance per stack: 25% (~71% @10 stacks) → 27% (~74% @10 stacks).
+* Fixed Breaching Fin doing weird things like sending golems into the extratosphere, the Moon and back home, if "Base Airborne Launches" and "Airborne Launches per Stack" are BOTH set to 0. Now, airborne launches are 1 at minimum. Mithrix would very much prefer his time alone. Maybe.
+
 ### v2.6.1
 * Made it so that item fix toggles completely unapply their respective changes when disabled ("true disable") to improve compatibility.
 * Improved logging yet again.
