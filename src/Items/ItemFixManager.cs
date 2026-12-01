@@ -52,7 +52,7 @@ namespace StackFix.Items {
 				}
 		}
 
-		internal static void RegisterRiskOfOptionsSettings() {
+		public static void RegisterRiskOfOptionsSettings() {
 			foreach(IItemFix itemFix in itemFixes)
 				if(itemFix.Initialized)
 					itemFix.RegisterRiskOfOptionsSettings();
