@@ -167,6 +167,10 @@ namespace StackFix.Items.Impl {
 			if(!this.Enabled)
 				return baseJuggles;
 
+			//Bad things happen when max airborne launches < 1...........
+			if((this.airLaunchesBase.Value + this.airLaunchesStack.Value) < 1)
+				return 1;
+
 			return this.airLaunchesBase.Value;
 		}
 
