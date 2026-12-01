@@ -82,6 +82,8 @@ namespace StackFix.Utils {
 			=> $"<style=cDeath>{desc}</style>";
 		public static string Danger(object desc)
 			=> $"<style=cDeath>{desc}</style>";
+		public static string Explosion(object desc)
+			=> $"<style=cDeath>{desc}</style>";
 		public static string ItemRed(object desc)
 			=> $"<style=cDeath>{desc}</style>";
 
