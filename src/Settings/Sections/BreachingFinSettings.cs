@@ -17,7 +17,8 @@ namespace StackFix.Settings {
 			name: "Base Airborne Launches",
 			description: Paragraph(
 				"Maximum number of airborne launches for the first stack.",
-				Vanilla(2)),
+				Vanilla(2),
+				Note("Available airborne launches will always be at least 1, even if stacking is configured to 0 + 0 per stack.")),
 			defaultValue: 1,
 			constraint: new(Min: 0, Max: 2));
 
@@ -26,7 +27,8 @@ namespace StackFix.Settings {
 			name: "Airborne Launches per Stack",
 			description: Paragraph(
 				"Increased maximum number of airborne launches for every subsequent stack.",
-				Vanilla(1)),
+				Vanilla(1),
+				Note("Available airborne launches will always be at least 1, even if stacking is configured to 0 + 0 per stack.")),
 			defaultValue: 1,
 			constraint: new(Min: 0, Max: 2));
 
