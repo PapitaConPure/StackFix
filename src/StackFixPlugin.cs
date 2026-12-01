@@ -24,7 +24,7 @@ namespace StackFix {
 
 		public static StackFixPlugin Instance => instance;
 
-		private void Awake() {
+		public void Awake() {
 			SingletonHelper.Assign(ref instance, this);
 
 			Stopwatch stopwatch = Stopwatch.StartNew();
@@ -50,7 +50,7 @@ namespace StackFix {
 			Log.Info($"{PluginInfo.PLUGIN_NAME} {PluginInfo.PLUGIN_VERSION} applied fixes and compatibility in {stopwatch.ElapsedMilliseconds}ms.");
 		}
 
-		private void OnDestroy() {
+		public void OnDestroy() {
 			Stopwatch stopwatch = Stopwatch.StartNew();
 
 			Log.MeasureActionIfDebug("Unapply Item Fixes", ItemFixManager.TryCleanupItemFixes);
