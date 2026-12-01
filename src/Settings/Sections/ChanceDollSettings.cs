@@ -17,7 +17,7 @@ namespace StackFix.Settings {
 			description: Paragraph(
 				"Improved reward chance percentage for the first stack.",
 				Vanilla(40f)),
-			defaultValue: 35f,
+			defaultValue: 37f,
 			constraint: new(Min: 10f, Max: 40f));
 
 		public static readonly ConstrainedConfigEntry<float, RangeEntryConstraint<float>> ChanceDollChanceStack = new(
@@ -26,7 +26,7 @@ namespace StackFix.Settings {
 			description: Paragraph(
 				"Improved reward additional chance percentage for every subsequent stack.",
 				Vanilla(10f)),
-			defaultValue: 25f,
+			defaultValue: 27f,
 			constraint: new(Min: 5f, Max: 40f));
 
 		public enum ChanceDollChanceStacking {

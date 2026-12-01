@@ -135,13 +135,13 @@ With default settings, Breaching Fin just relaunches airborne enemies once initi
 ### Item: Chance Doll
 | Name                 | Type    | Default    | Vanilla | Description |
 |----------------------|---------|------------|---------|-------------|
-| Base Chance          | Percent | `25%`      | `40%`   | Initial improved Shrine of Chance reward chance percentage. |
-| Chance per Stack     | Percent | `+25%`     | `+10%`  | Improved Shrine of Chance reward chance percentage per stack (*configurable formula*). |
+| Base Chance          | Percent | `37%`      | `40%`   | Initial improved Shrine of Chance reward chance percentage. |
+| Chance per Stack     | Percent | `+27%`     | `+10%`  | Improved Shrine of Chance reward chance percentage per stack (*configurable formula*). |
 | Chance Stacking Type | Choice  | Hyperbolic | Linear  | Determines how "Chance per Stack" scales with each additional stack. |
 
-With default settings, Chance Doll starts out at 20% (because of how **Hyperbolic** scaling works), approaches the vanilla value stacking curve between 2 and 3 stacks, and doesn't keep up with vanilla scaling afterwards. At 7 stacks, vanilla reaches a 100% chance for an improved reward. Meanwhile, at 10 stacks, this default fix sits at ~71% chance (+1.9% next stack).
+With default settings, Chance Doll starts at ~27% (because of how **Hyperbolic** scaling works), approaches the vanilla value stacking curve between 2 and 3 stacks, and doesn't keep up with vanilla scaling afterwards. At 7 stacks, vanilla caps at a 100% chance for an improved reward while this default stacking sits at ~67%. Meanwhile, at 10 stacks, this default fix sits at ~74% chance (+1.7% next stack).
 
-This is a decently sized nerf, justified by the fact that stacking more than 7 Chance Dolls is not useless and that the initial effect doesn't yield 4 times more value than every subsequent stack.
+This is a decently sized nerf, justified by the fact that stacking more than 7 Chance Dolls is not useless and that the initial effect doesn't yield 4 times more value than every subsequent stack. The default values might seem weird at first glance, but they preserve what I think was the original joke of the lucky 7 number.
 
 ### Item: Faraday Spur
 | Name                     | Type    | Default | Vanilla | Description |
