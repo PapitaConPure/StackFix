@@ -194,7 +194,7 @@ namespace StackFix.Items.Impl {
 		}
 
 		private float ModifyDamage(float baseDamage, CharacterBody attacker) {
-			if(!this.Enabled || attacker?.inventory == null)
+			if(!this.Enabled)
 				return baseDamage;
 
 			if(attacker == null) {
