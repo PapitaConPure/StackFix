@@ -247,7 +247,7 @@ namespace StackFix.Items.Impl {
 
 			float baseValue = this.cooldownBase.Value;
 			float perStack = this.cooldownStack.Value * 0.01f;
-			float minValue = this.cooldownCap.Value * 0.01f;
+			float minValue = this.cooldownCap.Value;
 
 			float factor = this.cooldownStackType.Value switch {
 				ModSettings.BreachingFinCooldownStacking.Linear
