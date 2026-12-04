@@ -1,3 +1,6 @@
+### v2.6.3
+* Fixed Breaching Fin's "Minimum Cooldown" setting being incorrectly treated as a percentage and thus practically useless. It's now correctly used as a number of seconds.
+
 ### v2.6.2
 * Increased Chance Doll default initial chance: 25% (practical 20%) → 37% (practical ~27%).
 * Increased Chance Doll default chance per stack: 25% (~71% @10 stacks) → 27% (~74% @10 stacks).
