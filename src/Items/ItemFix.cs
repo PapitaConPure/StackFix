@@ -187,6 +187,11 @@ namespace StackFix.Items {
 		}
 
 		protected void AddExtraFix(Action doFix, Action undoFix = null) {
+			if(this.Applied) {
+				Log.Error("Cannot add extra sub-fixes while the item fix is applied.");
+				return;
+			}
+
 			this.extraFixes.Add(new(doFix, undoFix));
 		}
 
