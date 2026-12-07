@@ -42,14 +42,14 @@ namespace ConfigEntryExt {
 		private ConfigEntry<TValue> MigrateAndRegisterFor(BaseUnityPlugin plugin) {
 			SectionKeyPair previousName = this.PreviousName.Value;
 
-			bool hasCurrentEntry = ConfigMigrationHelper.HasOrphanedEntry(plugin.Config, this.FullName);
+			bool hasCurrentOrphanedEntry = ConfigMigrationHelper.HasOrphanedEntry(plugin.Config, this.FullName);
 
-			bool migratedEntry = !hasCurrentEntry
+			bool migratedEntry = !hasCurrentOrphanedEntry
 					&& ConfigMigrationHelper.TryMigrate(plugin.Config, previousName, this.FullName);
 
 			this.ConfigEntry = this.MaterializeAndBind(plugin);
 
-			bool removedPreviousEntry = hasCurrentEntry
+			bool removedPreviousEntry = hasCurrentOrphanedEntry
 					&& ConfigMigrationHelper.TryRemoveOrphanedEntry(plugin.Config, previousName);
 
 			if(migratedEntry || removedPreviousEntry)
