@@ -33,32 +33,32 @@ namespace ConfigEntryExt {
 			if(plugin.Config.ContainsKey(new ConfigDefinition(this.Section, this.Name)))
 				throw new InvalidOperationException($"Key '{this.Name}' in section '{this.Section}' already exists.");
 
-			if(this.PreviousName.HasValue)
-				return this.MigrateAndRegisterFor(plugin);
-
-			return this.ConfigEntry = this.MaterializeAndBind(plugin);
-		}
-
-		private ConfigEntry<TValue> MigrateAndRegisterFor(BaseUnityPlugin plugin) {
-			SectionKeyPair previousName = this.PreviousName.Value;
-
-			bool hasCurrentOrphanedEntry = ConfigMigrationHelper.HasOrphanedEntry(plugin.Config, this.FullName);
-
-			bool migratedEntry = !hasCurrentOrphanedEntry
-					&& ConfigMigrationHelper.TryMigrate(plugin.Config, previousName, this.FullName);
+			bool migratedEntry = this.PreviousName.HasValue
+				&& this.TryMigrate(plugin.Config);
 
 			this.ConfigEntry = this.MaterializeAndBind(plugin);
 
-			bool removedPreviousEntry = hasCurrentOrphanedEntry
-					&& ConfigMigrationHelper.TryRemoveOrphanedEntry(plugin.Config, previousName);
-
-			if(migratedEntry || removedPreviousEntry)
-				plugin.Config.Save();
-
 			if(migratedEntry)
-				this.OnSettingMigrated(previousName);
+				this.OnSettingMigrated(this.PreviousName.Value);
 
 			return this.ConfigEntry;
+		}
+
+		private bool TryMigrate(ConfigFile configFile) {
+			SectionKeyPair previousName = this.PreviousName.Value;
+
+			bool hasCurrentOrphanedEntry = ConfigMigrationHelper.HasOrphanedEntry(configFile, this.FullName);
+
+			bool migratedEntry = !hasCurrentOrphanedEntry
+				&& ConfigMigrationHelper.TryMigrate(configFile, previousName, this.FullName);
+
+			bool removedPreviousEntry = hasCurrentOrphanedEntry
+				&& ConfigMigrationHelper.TryRemoveOrphanedEntry(configFile, previousName);
+
+			if(migratedEntry || removedPreviousEntry)
+				configFile.Save();
+
+			return migratedEntry;
 		}
 
 		protected virtual ConfigEntry<TValue> MaterializeAndBind(BaseUnityPlugin plugin)
