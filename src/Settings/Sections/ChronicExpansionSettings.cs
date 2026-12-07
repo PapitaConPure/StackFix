@@ -3,14 +3,6 @@ using ConfigEntryExt.Constraints;
 
 namespace StackFix.Settings {
 	internal static partial class ModSettings {
-		public static readonly ConfigEntryExt<bool> ChronicExpansionFixEnabled = new(
-			section: "General",
-			name: "Fix Chronic Expansion",
-			description: Paragraph(
-				"Enables Chronic Expansion tweaks.",
-				Vanilla(false)),
-			defaultValue: true);
-
 		public static readonly ConstrainedConfigEntry<float, RangeEntryConstraint<float>> ChronicExpansionDamageBase = new(
 			section: "Item: Chronic Expansion",
 			name: "Base Damage",

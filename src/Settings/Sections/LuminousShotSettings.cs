@@ -4,14 +4,6 @@ using StackFix.Utils;
 
 namespace StackFix.Settings {
 	internal static partial class ModSettings {
-		public static readonly ConfigEntryExt<bool> LuminousShotFixEnabled = new(
-			section: "General",
-			name: "Fix Luminous Shot",
-			description: Paragraph(
-				"Enables Luminous Shot tweaks.",
-				Vanilla(false)),
-			defaultValue: true);
-
 		public static readonly ConstrainedConfigEntry<float, RangeEntryConstraint<float>> LuminousShotDamageBase = new(
 			section: "Item: Luminous Shot",
 			name: "Base Damage",

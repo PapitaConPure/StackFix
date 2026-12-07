@@ -3,14 +3,6 @@ using ConfigEntryExt.Constraints;
 
 namespace StackFix.Settings {
 	internal static partial class ModSettings {
-		public static readonly ConfigEntryExt<bool> SonorousWhispersFixEnabled = new (
-			section: "General",
-			name: "Fix Sonorous Whispers",
-			description: Paragraph(
-				"Enables Sonorous Whispers tweaks.",
-				Vanilla(false)),
-			defaultValue: true);
-
 		public static readonly ConstrainedConfigEntry<float, RangeEntryConstraint<float>> SonorousWhispersChanceBase = new(
 			section: "Item: Sonorous Whispers",
 			name: "Base Elite Drop Chance",

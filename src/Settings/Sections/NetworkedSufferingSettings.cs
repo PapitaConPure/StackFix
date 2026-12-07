@@ -3,14 +3,6 @@ using ConfigEntryExt.Constraints;
 
 namespace StackFix.Settings {
 	internal static partial class ModSettings {
-		public static readonly ConfigEntryExt<bool> NetworkedSufferingFixEnabled = new(
-			section: "General",
-			name: "Fix Networked Suffering",
-			description: Paragraph(
-				"Enables Networked Suffering tweaks.",
-				Vanilla(false)),
-			defaultValue: true);
-
 		public static readonly ConstrainedConfigEntry<int, RangeEntryConstraint<int>> NetworkedSufferingSpreadBase = new(
 			section: "Item: Networked Suffering",
 			name: "Base Virus Spread",

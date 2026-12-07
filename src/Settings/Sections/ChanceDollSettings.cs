@@ -3,14 +3,6 @@ using ConfigEntryExt.Constraints;
 
 namespace StackFix.Settings {
 	internal static partial class ModSettings {
-		public static readonly ConfigEntryExt<bool> ChanceDollFixEnabled = new(
-			section: "General",
-			name: "Fix Chance Doll",
-			description: Paragraph(
-				"Enables Chance Doll tweaks.",
-				Vanilla(false)),
-			defaultValue: true);
-
 		public static readonly ConstrainedConfigEntry<float, RangeEntryConstraint<float>> ChanceDollChanceBase = new(
 			section: "Item: Chance Doll",
 			name: "Base Chance",

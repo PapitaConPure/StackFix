@@ -3,14 +3,6 @@ using ConfigEntryExt.Constraints;
 
 namespace StackFix.Settings {
 	internal static partial class ModSettings {
-		public static readonly ConfigEntryExt<bool> FaradaySpurFixEnabled = new(
-			section: "General",
-			name: "Fix Faraday Spur",
-			description: Paragraph(
-				"Enables Faraday Spur tweaks.",
-				Vanilla(false)),
-			defaultValue: true);
-
 		public static readonly ConstrainedConfigEntry<float, RangeEntryConstraint<float>> FaradaySpurMoveSpeedBase = new(
 			section: "Item: Faraday Spur",
 			name: "Base Movement Speed",

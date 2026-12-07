@@ -3,14 +3,6 @@ using ConfigEntryExt.Constraints;
 
 namespace StackFix.Settings {
 	internal static partial class ModSettings {
-		public static readonly ConfigEntryExt<bool> PrayerBeadsFixEnabled = new(
-			section: "General",
-			name: "Fix Prayer Beads",
-			description: Paragraph(
-				"Enables Prayer Beads tweaks.",
-				Vanilla(false)),
-			defaultValue: true);
-
 		public static readonly ConstrainedConfigEntry<float, RangeEntryConstraint<float>> PrayerBeadsStatsBase = new(
 			section: "Item: Prayer Beads",
 			name: "Base Extra Stats",

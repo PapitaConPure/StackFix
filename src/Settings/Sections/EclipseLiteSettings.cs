@@ -3,14 +3,6 @@ using ConfigEntryExt.Constraints;
 
 namespace StackFix.Settings {
 	internal static partial class ModSettings {
-		public static readonly ConfigEntryExt<bool> EclipseLiteFixEnabled = new(
-			section: "General",
-			name: "Fix Eclipse Lite",
-			description: Paragraph(
-				"Enables Eclipse Lite tweaks.",
-				Vanilla(false)),
-			defaultValue: true);
-
 		public static readonly ConstrainedConfigEntry<float, RangeEntryConstraint<float>> EclipseLiteBarrierBase = new(
 			section: "Item: Eclipse Lite",
 			name: "Base Cooldown Barrier",

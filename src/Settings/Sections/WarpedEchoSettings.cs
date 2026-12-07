@@ -4,14 +4,6 @@ using StackFix.Utils;
 
 namespace StackFix.Settings {
 	internal static partial class ModSettings {
-		public static readonly ConfigEntryExt<bool> WarpedEchoFixEnabled = new(
-			section: "General",
-			name: "Fix Warped Echo",
-			description: Paragraph(
-				"Enables Warped Echo tweaks.",
-				Vanilla(false)),
-			defaultValue: true);
-
 		public static readonly ConstrainedConfigEntry<float, RangeEntryConstraint<float>> WarpedEchoDamageReductionBase = new(
 			section: "Item: Warped Echo",
 			name: "Base Damage Reduction",

@@ -4,14 +4,6 @@ using StackFix.Utils;
 
 namespace StackFix.Settings {
 	internal static partial class ModSettings {
-		public static readonly ConfigEntryExt<bool> BreachingFinFixEnabled = new(
-			section: "General",
-			name: "Fix Breaching Fin",
-			description: Paragraph(
-				"Enables Breaching Fin tweaks.",
-				Vanilla(false)),
-			defaultValue: true);
-
 		public static readonly ConstrainedConfigEntry<int, RangeEntryConstraint<int>> BreachingFinAirLaunchesBase = new(
 			section: "Item: Breaching Fin",
 			name: "Base Airborne Launches",

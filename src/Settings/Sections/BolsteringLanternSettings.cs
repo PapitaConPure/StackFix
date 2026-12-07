@@ -3,15 +3,6 @@ using ConfigEntryExt.Constraints;
 
 namespace StackFix.Settings {
 	internal static partial class ModSettings {
-
-		public static readonly ConfigEntryExt<bool> BolsteringLanternFixEnabled = new(
-			section: "General",
-			name: "Fix Bolstering Lantern",
-			description: Paragraph(
-				"Enables Bolstering Lantern tweaks.",
-				Vanilla(false)),
-			defaultValue: true);
-
 		public static readonly ConstrainedConfigEntry<float, RangeEntryConstraint<float>> BolsteringLanternAttackSpeedBase = new(
 			section: "Item: Bolstering Lantern",
 			name: "Base Attack Speed",
