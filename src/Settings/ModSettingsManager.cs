@@ -45,7 +45,7 @@ namespace StackFix.Settings {
 			object sender,
 			SectionKeyPair previous,
 			SectionKeyPair current) {
-			Log.Debug($"Migrated setting {sender} from '{previous}' to '{current}'.");
+			Log.Info($"Migrated setting from '{previous}' to '{current}'.");
 		}
 
 		private static void Enabled_SettingChanged(object sender, EventArgs e) {
