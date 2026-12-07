@@ -30,26 +30,35 @@ namespace ConfigEntryExt {
 		public ConfigEntry<TValue> ConfigEntry { get; private set; }
 
 		public ConfigEntry<TValue> RegisterFor(BaseUnityPlugin plugin) {
-			ConfigEntry<TValue> entry = plugin.Config.ContainsKey(new ConfigDefinition(this.Section, this.Name))
-				? throw new InvalidOperationException($"Key '{this.Name}' in section '{this.Section}' already exists.")
-				: this.ConfigEntry = this.MaterializeAndBind(plugin);
+			if(plugin.Config.ContainsKey(new ConfigDefinition(this.Section, this.Name)))
+				throw new InvalidOperationException($"Key '{this.Name}' in section '{this.Section}' already exists.");
 
-			if(this.PreviousName is SectionKeyPair previousName) {
-				ConfigEntry<TValue> oldEntry;
+			if(this.PreviousName.HasValue)
+				return this.MigrateAndRegisterFor(plugin);
 
-				try {
-					oldEntry = plugin.Config.Bind(previousName.Section, previousName.Key, this.Default);
-				} catch {
-					oldEntry = null;
-				}
+			return this.ConfigEntry = this.MaterializeAndBind(plugin);
+		}
 
-				if(oldEntry != null && oldEntry.Value.CompareTo(this.Default) != 0) {
-					this.ConfigEntry.Value = oldEntry.Value;
-					this.OnSettingMigrated(previousName);
-				}
-			}
+		private ConfigEntry<TValue> MigrateAndRegisterFor(BaseUnityPlugin plugin) {
+			SectionKeyPair previousName = this.PreviousName.Value;
 
-			return entry;
+			bool hasCurrentEntry = ConfigMigrationHelper.HasOrphanedEntry(plugin.Config, this.FullName);
+
+			bool migratedEntry = !hasCurrentEntry
+					&& ConfigMigrationHelper.TryMigrate(plugin.Config, previousName, this.FullName);
+
+			this.ConfigEntry = this.MaterializeAndBind(plugin);
+
+			bool removedPreviousEntry = hasCurrentEntry
+					&& ConfigMigrationHelper.TryRemoveOrphanedEntry(plugin.Config, previousName);
+
+			if(migratedEntry || removedPreviousEntry)
+				plugin.Config.Save();
+
+			if(migratedEntry)
+				this.OnSettingMigrated(previousName);
+
+			return this.ConfigEntry;
 		}
 
 		protected virtual ConfigEntry<TValue> MaterializeAndBind(BaseUnityPlugin plugin)
