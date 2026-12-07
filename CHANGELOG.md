@@ -1,3 +1,6 @@
+### v2.6.5
+* Improve config migration so that previous configs disappear.
+
 ### v2.6.4
 * Moved all the "Fix X Item" toggles from the "General" section to the new "Items" section for ease of use.
 * Changed Sonorous Whispers' default initial elite drop chance: 0% → 0.5%.
