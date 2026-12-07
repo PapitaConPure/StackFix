@@ -15,6 +15,10 @@ namespace StackFix.Settings {
 
 			StackFixPlugin instance = StackFixPlugin.Instance;
 
+			ModSettings.Enabled.ObserveConfigEntryMigrated(ConfigEntryExt_SettingMigrated);
+			ModSettings.ShowStackingType.ObserveConfigEntryMigrated(ConfigEntryExt_SettingMigrated);
+			ModSettings.StackingFormat.ObserveConfigEntryMigrated(ConfigEntryExt_SettingMigrated);
+
 			StackFixPlugin.Enabled          = ModSettings.Enabled.RegisterFor(instance);
 			StackFixPlugin.ShowStackingType = ModSettings.ShowStackingType.RegisterFor(instance);
 			StackFixPlugin.StackingFormat   = ModSettings.StackingFormat.RegisterFor(instance);
@@ -30,7 +34,18 @@ namespace StackFix.Settings {
 		internal static void Cleanup() {
 			StackFixPlugin.Enabled.SettingChanged -= Enabled_SettingChanged;
 
+			ModSettings.StackingFormat.UnobserveConfigEntryMigrated(ConfigEntryExt_SettingMigrated);
+			ModSettings.ShowStackingType.UnobserveConfigEntryMigrated(ConfigEntryExt_SettingMigrated);
+			ModSettings.Enabled.UnobserveConfigEntryMigrated(ConfigEntryExt_SettingMigrated);
+
 			DescriptionModifiers.Clear();
+		}
+
+		internal static void ConfigEntryExt_SettingMigrated(
+			object sender,
+			SectionKeyPair previous,
+			SectionKeyPair current) {
+			Log.Debug($"Migrated setting {sender} from '{previous}' to '{current}'.");
 		}
 
 		private static void Enabled_SettingChanged(object sender, EventArgs e) {

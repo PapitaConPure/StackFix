@@ -5,6 +5,7 @@ using MonoMod.Cil;
 using R2API;
 using RoR2;
 using StackFix.Compat;
+using StackFix.Settings;
 using StackFix.Utils;
 using System;
 using System.Collections.Generic;
@@ -45,7 +46,7 @@ namespace StackFix.Items {
 		}
 
 		private readonly List<ExtraFix> extraFixes = [];
-		private readonly List<IConfigEntryChangeObserver> itemFixConfigEntries = [];
+		private readonly List<IConfigEntryObserver> itemFixConfigEntries = [];
 		private readonly List<LanguageAPI.LanguageOverlay> descriptionOverlays = [];
 
 		public string Name => this.GetType().Name;
@@ -69,7 +70,7 @@ namespace StackFix.Items {
 			StackFixPlugin.ShowStackingType.SettingChanged += this.ConfigEntry_SettingChanged;
 			StackFixPlugin.StackingFormat.SettingChanged   += this.ConfigEntry_SettingChanged;
 
-			Log.Debug($"Registering fix '{this.Name}' config entries...");
+			Log.Debug($"Listening to particular item config entry changes from fix '{this.Name}'...");
 			foreach(IConfigEntryChangeObserver configEntry in this.itemFixConfigEntries)
 				configEntry.ObserveConfigEntryChanged(this.ConfigEntry_SettingChanged);
 
@@ -87,24 +88,28 @@ namespace StackFix.Items {
 			if(!this.Initialized)
 				return;
 
-			this.Initialized = false;
+			this.UnapplyFix();
+
+			Log.Debug($"Unsubscribing fix '{this.Name}' from particular item config entry changes...");
+			foreach(IConfigEntryObserver configEntry in this.itemFixConfigEntries) {
+				configEntry.UnobserveConfigEntryChanged(this.ConfigEntry_SettingChanged);
+				configEntry.UnobserveConfigEntryMigrated(ModSettingsManager.ConfigEntryExt_SettingMigrated);
+			}
 
 			Log.Debug($"Unsubscribing fix '{this.Name}' from general Plugin events...");
-			StackFixPlugin.Enabled.SettingChanged          -= this.ConfigEntry_SettingChanged;
-			StackFixPlugin.ShowStackingType.SettingChanged -= this.ConfigEntry_SettingChanged;
 			StackFixPlugin.StackingFormat.SettingChanged   -= this.ConfigEntry_SettingChanged;
+			StackFixPlugin.ShowStackingType.SettingChanged -= this.ConfigEntry_SettingChanged;
+			StackFixPlugin.Enabled.SettingChanged          -= this.ConfigEntry_SettingChanged;
 
-			Log.Debug($"Unregistering fix '{this.Name}' config entries...");
-			foreach(IConfigEntryChangeObserver configEntry in this.itemFixConfigEntries)
-				configEntry.UnobserveConfigEntryChanged(this.ConfigEntry_SettingChanged);
-
-			this.UnapplyFix();
+			this.Initialized = false;
 		}
 
 		public abstract void RegisterSettings(BaseUnityPlugin plugin);
 
-		protected ConfigEntry<T> RegisterSetting<T>(BaseUnityPlugin plugin, ConfigEntryExt<T> configEntry) where T : IComparable {
-			ConfigEntry<T> registeredEntry = configEntry.RegisterFor(plugin);
+		protected ConfigEntry<TValue> RegisterSetting<TValue>(BaseUnityPlugin plugin, ConfigEntryExt<TValue> configEntry)
+			where TValue : IComparable {
+			configEntry.ObserveConfigEntryMigrated(ModSettingsManager.ConfigEntryExt_SettingMigrated);
+			ConfigEntry<TValue> registeredEntry = configEntry.RegisterFor(plugin);
 			this.itemFixConfigEntries.Add(configEntry);
 			return registeredEntry;
 		}
