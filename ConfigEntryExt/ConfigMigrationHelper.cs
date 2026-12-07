@@ -36,8 +36,6 @@ namespace ConfigEntryExt {
 			if(!GetOrphanedEntriesFrom(configFile).Remove(orphanedDefinition))
 				return false;
 
-			configFile.Save();
-
 			return true;
 		}
 
