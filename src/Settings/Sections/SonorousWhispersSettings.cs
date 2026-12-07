@@ -10,7 +10,7 @@ namespace StackFix.Settings {
 				"Chance percentage for elite monsters to drop an item for the first stack.",
 				Vanilla(5f),
 				Note("Vanilla value is incorrectly reported as 4, but is actually 5. Trust me bro.")),
-			defaultValue: 0f,
+			defaultValue: 0.5f,
 			constraint: new(Min: 0f, Max: 5f));
 
 		public static readonly ConstrainedConfigEntry<float, RangeEntryConstraint<float>> SonorousWhispersChanceStack = new(
@@ -19,7 +19,7 @@ namespace StackFix.Settings {
 			description: Paragraph(
 				"Additional chance percentage for elite monsters to drop an item for every subsequent stack.",
 				Vanilla(1f)),
-			defaultValue: 2.5f,
+			defaultValue: 2f,
 			constraint: new(Min: 0f, Max: 5f));
 
 		public enum SonorousWhispersChanceStacking {
