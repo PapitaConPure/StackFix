@@ -31,13 +31,8 @@ namespace ConfigEntryExt {
 			return true;
 		}
 
-		public static bool TryRemoveOrphanedEntry(ConfigFile configFile, SectionKeyPair orphanedName) {
-			ConfigDefinition orphanedDefinition = orphanedName.ToConfigDefinition();
-			if(!GetOrphanedEntriesFrom(configFile).Remove(orphanedDefinition))
-				return false;
-
-			return true;
-		}
+		public static bool TryRemoveOrphanedEntry(ConfigFile configFile, SectionKeyPair orphanedName)
+			=> GetOrphanedEntriesFrom(configFile).Remove(orphanedName.ToConfigDefinition());
 
 		private static IDictionary<ConfigDefinition, string> GetOrphanedEntriesFrom(ConfigFile configFile)
 			=> (IDictionary<ConfigDefinition, string>)OrphanedEntriesProperty.GetValue(configFile);
