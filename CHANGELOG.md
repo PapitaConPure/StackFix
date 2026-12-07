@@ -1,3 +1,8 @@
+### v2.6.4
+* Moved all the "Fix X Item" toggles from the "General" section to the new "Items" section for ease of use.
+* Changed Sonorous Whispers' default initial elite drop chance: 0% → 0.5%.
+* Changed Sonorous Whispers' default elite drop chance per stack: 2.5% → 2%.
+
 ### v2.6.3
 * Fixed Breaching Fin's "Minimum Cooldown" setting being incorrectly treated as a percentage and thus practically useless. It's now correctly used as a number of seconds.
 
