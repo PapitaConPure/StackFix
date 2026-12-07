@@ -14,5 +14,7 @@ namespace ConfigEntryExt {
 
 		internal ConfigDefinition ToConfigDefinition()
 			=> new(this.Section, this.Key);
+
+		public override string ToString() => $"{this.Section}->{this.Key}";
 	}
 }

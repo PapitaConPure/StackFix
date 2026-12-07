@@ -9,17 +9,21 @@ namespace ConfigEntryExt {
 		string description,
 		TValue defaultValue,
 		SectionKeyPair? previousName = null)
-		: IConfigEntryChangeObserver
+		: IConfigEntryObserver
 		where TValue : IComparable {
-		public string Section { get; } = section;
+		internal event SettingMigratedEventHandler SettingMigrated;
 
-		public string Name { get; } = name;
+		public string Section => this.FullName.Section;
+
+		public string Name => this.FullName.Key;
 
 		public string Description { get; } = description;
 
 		public string ModifiedDescription => DescriptionModifiers.Apply(this.Description);
 
 		public TValue Default { get; } = defaultValue;
+
+		public SectionKeyPair FullName { get; } = new(section, name);
 
 		public SectionKeyPair? PreviousName { get; } = previousName;
 
@@ -31,16 +35,18 @@ namespace ConfigEntryExt {
 				: this.ConfigEntry = this.MaterializeAndBind(plugin);
 
 			if(this.PreviousName is SectionKeyPair previousName) {
-				ConfigEntry<TValue> oldEntry = null;
+				ConfigEntry<TValue> oldEntry;
 
 				try {
-					plugin.Config.Bind(previousName.Section, previousName.Key, this.Default);
+					oldEntry = plugin.Config.Bind(previousName.Section, previousName.Key, this.Default);
 				} catch {
 					oldEntry = null;
 				}
 
-				if(oldEntry != null && oldEntry.Value.CompareTo(this.Default) != 0)
+				if(oldEntry != null && oldEntry.Value.CompareTo(this.Default) != 0) {
 					this.ConfigEntry.Value = oldEntry.Value;
+					this.OnSettingMigrated(previousName);
+				}
 			}
 
 			return entry;
@@ -57,6 +63,18 @@ namespace ConfigEntryExt {
 
 		public void UnobserveConfigEntryChanged(EventHandler handler) {
 			this.ConfigEntry.SettingChanged -= handler;
+		}
+
+		public void ObserveConfigEntryMigrated(SettingMigratedEventHandler handler) {
+			this.SettingMigrated += handler;
+		}
+
+		public void UnobserveConfigEntryMigrated(SettingMigratedEventHandler handler) {
+			this.SettingMigrated -= handler;
+		}
+
+		private void OnSettingMigrated(SectionKeyPair previous) {
+			this.SettingMigrated?.Invoke(this, previous, this.FullName);
 		}
 	}
 }
