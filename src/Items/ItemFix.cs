@@ -14,10 +14,6 @@ using System.Linq;
 namespace StackFix.Items {
 	internal abstract class ItemFix: IItemFix, IDisposable {
 		private sealed class ExtraFix(Action doFix, Action undoFix) {
-			private static int IdCount = 0;
-
-			private readonly int id = IdCount++;
-
 			public bool Applied { get; private set; }
 
 			public bool Apply() {
@@ -47,12 +43,10 @@ namespace StackFix.Items {
 					return false;
 				}
 			}
-
-			public override int GetHashCode() => id;
 		}
 
-		private readonly HashSet<ExtraFix> extraFixes = [];
-		private readonly HashSet<IConfigEntryObserver> itemFixConfigEntries = [];
+		private readonly List<ExtraFix> extraFixes = [];
+		private readonly List<IConfigEntryObserver> itemFixConfigEntries = [];
 		private readonly List<LanguageAPI.LanguageOverlay> descriptionOverlays = [];
 
 		public string Name => this.GetType().Name;
