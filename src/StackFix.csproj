@@ -50,6 +50,10 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<Reference Include="ConfigEntryExt">
+			<HintPath>..\lib\ConfigEntryExt-nstrip.dll</HintPath>
+			<Private>true</Private>
+		</Reference>
 		<Reference Include="LookingGlass">
 			<HintPath>..\lib\LookingGlass-nstrip.dll</HintPath>
 			<Private>true</Private>
@@ -61,15 +65,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="..\ConfigEntryExt\ConfigEntryExt.csproj" />
-	</ItemGroup>
-
-	<ItemGroup>
 		<EmbeddedResource Include="Assets\icon.png" LogicalName="StackFix.icon.png" />
-	</ItemGroup>
-
-	<ItemGroup>
-	  <Folder Include="Exceptions\" />
 	</ItemGroup>
 
 	<Target Name="SetPluginVersion" BeforeTargets="AddGeneratedFile" DependsOnTargets="MinVer">
