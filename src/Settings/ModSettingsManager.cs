@@ -13,20 +13,22 @@ namespace StackFix.Settings {
 		internal static void Initialize() {
 			DescriptionModifiers.Register(description => descModifierRegex.Replace(description, ""));
 
-			StackFixPlugin instance = StackFixPlugin.Instance;
+			StackFixPlugin plugin = StackFixPlugin.Instance;
 
 			ModSettings.Enabled.ObserveConfigEntryMigrated(ConfigEntryExt_SettingMigrated);
 			ModSettings.ShowStackingType.ObserveConfigEntryMigrated(ConfigEntryExt_SettingMigrated);
 			ModSettings.StackingFormat.ObserveConfigEntryMigrated(ConfigEntryExt_SettingMigrated);
+			ModSettings.DebugLogIL.ObserveConfigEntryMigrated(ConfigEntryExt_SettingMigrated);
 
-			StackFixPlugin.Enabled          = ModSettings.Enabled.RegisterFor(instance);
-			StackFixPlugin.ShowStackingType = ModSettings.ShowStackingType.RegisterFor(instance);
-			StackFixPlugin.StackingFormat   = ModSettings.StackingFormat.RegisterFor(instance);
+			StackFixPlugin.Enabled          = ModSettings.Enabled.RegisterFor(plugin);
+			StackFixPlugin.ShowStackingType = ModSettings.ShowStackingType.RegisterFor(plugin);
+			StackFixPlugin.StackingFormat   = ModSettings.StackingFormat.RegisterFor(plugin);
 
 			foreach(IItemFix itemFix in ItemFixManager.ItemFixes)
-				itemFix.RegisterSettings(instance);
+				itemFix.RegisterSettings(plugin);
 
-			StackFixPlugin.Megumin = ModSettings.Megumin.RegisterFor(instance);
+			StackFixPlugin.DebugLogIL = ModSettings.DebugLogIL.RegisterFor(plugin);
+			StackFixPlugin.Megumin = ModSettings.Megumin.RegisterFor(plugin);
 
 			StackFixPlugin.Enabled.SettingChanged += Enabled_SettingChanged;
 		}
@@ -34,6 +36,7 @@ namespace StackFix.Settings {
 		internal static void Cleanup() {
 			StackFixPlugin.Enabled.SettingChanged -= Enabled_SettingChanged;
 
+			ModSettings.DebugLogIL.UnobserveConfigEntryMigrated(ConfigEntryExt_SettingMigrated);
 			ModSettings.StackingFormat.UnobserveConfigEntryMigrated(ConfigEntryExt_SettingMigrated);
 			ModSettings.ShowStackingType.UnobserveConfigEntryMigrated(ConfigEntryExt_SettingMigrated);
 			ModSettings.Enabled.UnobserveConfigEntryMigrated(ConfigEntryExt_SettingMigrated);

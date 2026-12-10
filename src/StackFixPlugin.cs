@@ -19,6 +19,7 @@ namespace StackFix {
 		internal static ConfigEntry<bool> Enabled;
 		internal static ConfigEntry<bool> ShowStackingType;
 		internal static ConfigEntry<string> StackingFormat;
+		internal static ConfigEntry<bool> DebugLogIL;
 		internal static ConfigEntry<ModSettings.Megu> Megumin;
 
 		private static StackFixPlugin instance;

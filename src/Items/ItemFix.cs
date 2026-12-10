@@ -253,10 +253,15 @@ namespace StackFix.Items {
 		}
 
 		protected void LogILMismatch(ILContext il, string expectedDescription, string methodName) {
-			Log.Error($"Item fix '{this.Name}' will be skipped because it failed to match {expectedDescription} IL in {methodName}." +
-				$"\n===" +
-				$"\n{il}" +
-				$"\n===");
+			string message = $"Item fix '{this.Name}' will be skipped because it failed to match {expectedDescription} IL in {methodName}.";
+
+			if(StackFixPlugin.DebugLogIL.Value)
+				message +=
+					$"\n===" +
+					$"\n{il}" +
+					$"\n===";
+
+			Log.Error(message);
 		}
 	}
 }
