@@ -1,3 +1,7 @@
+### v2.6.6
+* Added `PapitaConPure-PapitaConfigPack` dependency for config stuff.
+* Added "Log IL on Mismatch Error" setting to new "Debug" section. Defaults to false.
+
 ### v2.6.5
 * Improve config migration so that previous configs disappear.
 
