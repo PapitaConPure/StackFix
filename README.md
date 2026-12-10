@@ -20,7 +20,7 @@ This is a summary of how the mod affects items with default settings.
 * **Luminous Shot**: Great initial nerf, stacking buff. Dramatically reduced initial damage and max charges (configurable), but increased damage per stack (configurable). Cooldown reduction is half that of vanilla, but was made configurable and it may also be configured to stack.
 * **Prayer Beads**: Initial nerf, stacking buff. Reduced initial bonus stats (configurable), but increased bonus stats per stack (configurable).
 * **Networked Suffering**: Initial nerf, stacking buff. Reduced initial maximum spread count and damage (configurable). Percentage of damage sent to the global pool now scales linearly a bit per stack (configurable).
-* **Sonorous Whispers**: Initial nerf, lesser stacking buff. Nullified initial elite item drop chance (configurable). Now increases said chance by +2.5% per stack instead of +1% (configurable).
+* **Sonorous Whispers**: Initial nerf, lesser stacking buff. Greatly reduced initial elite item drop chance, but increased its scaling (configurable).
 
 ## Configuration
 There's a section for each item fix. I invite you to carefully inspect the differences between the default and vanilla values for each fix, as it'll give you a good insight on what to change whenever you feel something's off. If you completely disagree with one or more fixes, you can turn them off individually.
@@ -203,8 +203,8 @@ With default settings, you can actually stack the damage duplication, but need T
 ### Item: Sonorous Whispers
 | Name                            | Type    | Default | Vanilla | Description |
 |---------------------------------|---------|---------|---------|-------------|
-| Base Elite Drop Chance          | Percent | `0%`    | `5%`    | Initial chance percentage for elite monsters to drop an item. |
-| Elite Drop Chance per Stack     | Percent | `+2.5%` | `+1%`   | Additional chance percentage for elite monsters to drop an item per stack (*configurable formula*). |
+| Base Elite Drop Chance          | Percent | `0.5%`  | `5%`    | Initial chance percentage for elite monsters to drop an item. |
+| Elite Drop Chance per Stack     | Percent | `+2%`   | `+1%`   | Additional chance percentage for elite monsters to drop an item per stack (*configurable formula*). |
 | Elite Drop Chance Stacking Type | Choice  | Linear  | Linear  | Determines how "Elite Drop Chance per Stack" scales with each additional stack. |
 
 With default settings, Sonorous Whispers doesn't make elite monsters drop items initially. The elite item drop chance is equal to the vanilla initial 5% chance at 3 stacks, and surpasses that of vanilla by 1% at 5 stacks (remember this a red item, so in practice this is mostly just a nerf).
