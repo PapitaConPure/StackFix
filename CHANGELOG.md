@@ -1,3 +1,6 @@
+### v2.6.7
+* Fixed the "Log IL on Mismatch Error" setting not appearing through Risk of Options. This is literally a one-line fix btw.
+
 ### v2.6.6
 * Added `PapitaConPure-PapitaConfigPack` dependency for config stuff.
 * Added "Log IL on Mismatch Error" setting to new "Debug" section. Defaults to false.
