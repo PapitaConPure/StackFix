@@ -7,7 +7,7 @@ using System.Linq;
 
 namespace StackFix.Items {
 	internal static class ItemFixManager {
-		private static readonly IItemFix[] itemFixes = [
+		private static readonly HashSet<IItemFix> itemFixes = new([
 			//White
 			new BolsteringLantern(),
 			new ChronicExpansion(),
@@ -23,9 +23,9 @@ namespace StackFix.Items {
 			//Red
 			new NetworkedSuffering(),
 			new SonorousWhispers(),
-		];
+		]);
 
-		public static IReadOnlyList<IItemFix> ItemFixes { get; } = Array.AsReadOnly(itemFixes);
+		public static IReadOnlyCollection<IItemFix> ItemFixes { get; } = itemFixes;
 
 		public static void TryInitializeItemFixes() {
 			TryStoreOriginalQualityItemDescriptions();
