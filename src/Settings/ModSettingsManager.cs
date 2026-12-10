@@ -89,6 +89,7 @@ namespace StackFix.Settings {
 			try {
 				ItemFixManager.RegisterRiskOfOptionsSettings();
 
+				RiskOfOptionsCompat.AddCheckboxOption(ModSettings.DebugLogIL);
 				RiskOfOptionsCompat.AddChoiceOption(ModSettings.Megumin);
 
 				Log.Debug("Risk Of Options support fully initialized!");
