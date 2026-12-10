@@ -207,7 +207,7 @@ With default settings, you can actually stack the damage duplication, but need T
 | Elite Drop Chance per Stack     | Percent | `+2%`   | `+1%`   | Additional chance percentage for elite monsters to drop an item per stack (*configurable formula*). |
 | Elite Drop Chance Stacking Type | Choice  | Linear  | Linear  | Determines how "Elite Drop Chance per Stack" scales with each additional stack. |
 
-With default settings, Sonorous Whispers doesn't make elite monsters drop items initially. The elite item drop chance is equal to the vanilla initial 5% chance at 3 stacks, and surpasses that of vanilla by 1% at 5 stacks (remember this a red item, so in practice this is mostly just a nerf).
+With default settings, Sonorous Whispers barely make elite monsters drop items initially. The elite item drop chance surpasses the vanilla initial 5% chance by 1.5% at 4 stacks (remember this a red item, so in practice this is mostly just a nerf).
 
 ### Megumin
 | Name    | Type    | Default | Vanilla | Description |
