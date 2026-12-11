@@ -97,7 +97,8 @@ namespace StackFix.Items.Impl {
 
 			int itemCountEffectiveLocalIndex = default;
 			if(!cursor.TryGotoNext(MoveType.After,
-				instr => instr.MatchLdsfld(typeof(DLC2Content.Items), nameof(DLC2Content.Items.ItemDropChanceOnKill)),
+				instr => instr.MatchLdsfld(typeof(DLC2Content.Items), nameof(DLC2Content.Items.ItemDropChanceOnKill)))
+			|| !cursor.TryGotoNext(MoveType.After,
 				instr => instr.MatchCallOrCallvirt<Inventory>(nameof(Inventory.GetItemCountEffective)),
 				instr => instr.MatchStloc(out itemCountEffectiveLocalIndex))) {
 				this.OnILMismatch(il, "itemCountEffective assignment", "GlobalEventManager.OnCharacterDeath");

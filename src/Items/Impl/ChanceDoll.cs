@@ -100,7 +100,6 @@ namespace StackFix.Items.Impl {
 			}
 
 			if(!cursor.TryGotoNext(MoveType.Before,
-				instr => instr.MatchCallOrCallvirt(typeof(CharacterBody), "get_master"),
 				instr => instr.MatchCallOrCallvirt(typeof(Util).FullName, nameof(Util.CheckRoll)))) {
 				this.OnILMismatch(il, "CheckRoll call", nameof(ShrineChanceBehavior.AddShrineStack));
 				return;
