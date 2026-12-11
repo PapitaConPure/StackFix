@@ -93,7 +93,7 @@ namespace StackFix.Items.Impl {
 			ILCursor cursor = new(il);
 
 			if(!cursor.TryGotoNext(MoveType.After, instr => instr.MatchCall<SharedSufferingItemBehaviour>("get_currentMax"))) {
-				this.LogILMismatch(il, "currentMax", nameof(SharedSufferingItemBehaviour.TryAdd));
+				this.OnILMismatch(il, "currentMax", nameof(SharedSufferingItemBehaviour.TryAdd));
 				return;
 			}
 
@@ -112,7 +112,7 @@ namespace StackFix.Items.Impl {
 			}
 
 			if(!found)
-				this.LogILMismatch(il, "currentMax", nameof(SharedSufferingItemBehaviour.UpdateStocks));
+				this.OnILMismatch(il, "currentMax", nameof(SharedSufferingItemBehaviour.UpdateStocks));
 		}
 
 		private int ModifyCurrentMax(int currentMax, SharedSufferingItemBehaviour self) {
@@ -131,7 +131,7 @@ namespace StackFix.Items.Impl {
 			ILCursor cursor = new(il);
 
 			if(!cursor.TryGotoNext(MoveType.After, instr => instr.MatchLdfld<SharedSufferingManager>("_damageSentToPool"))) {
-				this.LogILMismatch(il, "_damageSentToPool", nameof(SharedSufferingManager.SendToDamagePool));
+				this.OnILMismatch(il, "_damageSentToPool", nameof(SharedSufferingManager.SendToDamagePool));
 				return;
 			}
 

@@ -99,14 +99,14 @@ namespace StackFix.Items.Impl {
 			if(!cursor.TryGotoNext(MoveType.After,
 				instr => instr.MatchLdsfld(typeof(DLC2Content.Buffs), nameof(DLC2Content.Buffs.AttackSpeedPerNearbyAllyOrEnemyBuff)),
 				instr => instr.MatchCallOrCallvirt<CharacterBody>(nameof(CharacterBody.GetBuffCount)))) {
-				this.LogILMismatch(il, "GetBuffCount(AttackSpeedPerNearbyAllyOrEnemyBuff)", nameof(CharacterBody.RecalculateStats));
+				this.OnILMismatch(il, "GetBuffCount(AttackSpeedPerNearbyAllyOrEnemyBuff)", nameof(CharacterBody.RecalculateStats));
 				return;
 			}
 
 			int buffPos = cursor.Index;
 
 			if(!cursor.TryGotoNext(MoveType.After, instr => instr.MatchLdcR4(VANILLA_ATTACK_SPEED_BASE))) {
-				this.LogILMismatch(il, "initial attack speed", nameof(CharacterBody.RecalculateStats));
+				this.OnILMismatch(il, "initial attack speed", nameof(CharacterBody.RecalculateStats));
 				return;
 			}
 
@@ -114,7 +114,7 @@ namespace StackFix.Items.Impl {
 
 			cursor.Index = buffPos;
 			if(!cursor.TryGotoNext(MoveType.After, instr => instr.MatchLdcR4(VANILLA_ATTACK_SPEED_STACK))) {
-				this.LogILMismatch(il, "attack speed per stack", nameof(CharacterBody.RecalculateStats));
+				this.OnILMismatch(il, "attack speed per stack", nameof(CharacterBody.RecalculateStats));
 				return;
 			}
 
@@ -145,7 +145,7 @@ namespace StackFix.Items.Impl {
 				instr => instr.MatchLdcI4(VANILLA_CHARACTER_COUNT_MAX_BASE - 1), //Starts at a - 1 and adds x (not x - 1)
 				instr => instr.MatchLdarg(1),
 				instr => instr.MatchAdd())) {
-				this.LogILMismatch(il, "max character count", nameof(AttackSpeedPerNearbyCollider.UpdateValues));
+				this.OnILMismatch(il, "max character count", nameof(AttackSpeedPerNearbyCollider.UpdateValues));
 				return;
 			}
 

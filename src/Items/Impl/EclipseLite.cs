@@ -88,12 +88,12 @@ namespace StackFix.Items.Impl {
 			if(!cursor.TryGotoNext(MoveType.After,
 				instr => instr.MatchLdsfld(typeof(DLC3Content.Items), nameof(DLC3Content.Items.BarrierOnCooldown)),
 				instr => instr.MatchCallOrCallvirt<Inventory>(nameof(Inventory.GetItemCountEffective)))) {
-				this.LogILMismatch(il, "Eclipse Lite item count", nameof(CharacterBody.OnSkillCooldown));
+				this.OnILMismatch(il, "Eclipse Lite item count", nameof(CharacterBody.OnSkillCooldown));
 				return;
 			}
 
 			if(!cursor.TryGotoNext(MoveType.After, instr => instr.MatchLdcR4(VANILLA_BARRIER_BASE))) {
-				this.LogILMismatch(il, "base barrier", nameof(CharacterBody.OnSkillCooldown));
+				this.OnILMismatch(il, "base barrier", nameof(CharacterBody.OnSkillCooldown));
 				return;
 			}
 
@@ -101,7 +101,7 @@ namespace StackFix.Items.Impl {
 
 			cursor.Index = 0;
 			if(!cursor.TryGotoNext(MoveType.After, instr => instr.MatchLdcR4(VANILLA_BARRIER_STACK))) {
-				this.LogILMismatch(il, "stack barrier", nameof(CharacterBody.OnSkillCooldown));
+				this.OnILMismatch(il, "stack barrier", nameof(CharacterBody.OnSkillCooldown));
 				return;
 			}
 

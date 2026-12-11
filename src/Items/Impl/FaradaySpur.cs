@@ -215,7 +215,7 @@ namespace StackFix.Items.Impl {
 
 			if(!cursor.TryGotoNext(MoveType.After,
 				instr => instr.MatchLdsfld<JumpDamageStrikeBodyBehavior>(nameof(JumpDamageStrikeBodyBehavior.MoveSpeedVelocityPerCharge)))) {
-				this.LogILMismatch(il, "MoveSpeedVelocityPerCharge", nameof(CharacterBody.RecalculateStats));
+				this.OnILMismatch(il, "MoveSpeedVelocityPerCharge", nameof(CharacterBody.RecalculateStats));
 				return;
 			}
 
@@ -225,7 +225,7 @@ namespace StackFix.Items.Impl {
 			cursor.Index = 0;
 			if(!cursor.TryGotoNext(MoveType.After,
 				instr => instr.MatchLdsfld<JumpDamageStrikeBodyBehavior>(nameof(JumpDamageStrikeBodyBehavior.JumpVelocityPerCharge)))) {
-				this.LogILMismatch(il, "JumpVelocityPerCharge", nameof(CharacterBody.RecalculateStats));
+				this.OnILMismatch(il, "JumpVelocityPerCharge", nameof(CharacterBody.RecalculateStats));
 				return;
 			}
 
@@ -289,7 +289,7 @@ namespace StackFix.Items.Impl {
 			ILCursor cursor = new(il);
 
 			if(!cursor.TryGotoNext(MoveType.After, instr => instr.MatchLdcR4(VANILLA_DISCHARGE_DAMAGE_BASE))) {
-				this.LogILMismatch(il, "base damage", nameof(JumpDamageStrikeBodyBehavior.DischargeEffects));
+				this.OnILMismatch(il, "base damage", nameof(JumpDamageStrikeBodyBehavior.DischargeEffects));
 				return;
 			}
 
@@ -297,7 +297,7 @@ namespace StackFix.Items.Impl {
 
 			cursor.Index = 0;
 			if(!cursor.TryGotoNext(MoveType.After, instr => instr.MatchLdcR4(VANILLA_DISCHARGE_DAMAGE_STACK))) {
-				this.LogILMismatch(il, "stack damage", nameof(JumpDamageStrikeBodyBehavior.DischargeEffects));
+				this.OnILMismatch(il, "stack damage", nameof(JumpDamageStrikeBodyBehavior.DischargeEffects));
 				return;
 			}
 
@@ -325,7 +325,7 @@ namespace StackFix.Items.Impl {
 			ILCursor cursor = new(il);
 
 			if(!cursor.TryGotoNext(MoveType.After, instr => instr.MatchLdcR4(VANILLA_MAX_CHARGE_DISCHARGE_DISTANCE_STACK))) {
-				this.LogILMismatch(il, "stack distance", nameof(JumpDamageStrikeBodyBehavior.GetRadius));
+				this.OnILMismatch(il, "stack distance", nameof(JumpDamageStrikeBodyBehavior.GetRadius));
 				return;
 			}
 

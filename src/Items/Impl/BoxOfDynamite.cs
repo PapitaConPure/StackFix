@@ -115,14 +115,14 @@ namespace StackFix.Items.Impl {
 
 			if(!cursor.TryGotoNext(MoveType.After,
 				instr => instr.MatchCallOrCallvirt<DroneDynamiteBehaviour>(nameof(DroneDynamiteBehaviour.IsEnemyNearby)))) {
-				this.LogILMismatch(il, "IsEnemyNearby call", nameof(DroneDynamiteBehaviour.FixedUpdate));
+				this.OnILMismatch(il, "IsEnemyNearby call", nameof(DroneDynamiteBehaviour.FixedUpdate));
 				return;
 			}
 
 			Instruction isEnemyNearbyCallInstr = cursor.Prev;
 
 			if(!cursor.TryGotoNext(MoveType.After, instr => instr.MatchLdcR4(VANILLA_DAMAGE_BASE))) {
-				this.LogILMismatch(il, "base damage", nameof(DroneDynamiteBehaviour.FixedUpdate));
+				this.OnILMismatch(il, "base damage", nameof(DroneDynamiteBehaviour.FixedUpdate));
 				return;
 			}
 
@@ -130,7 +130,7 @@ namespace StackFix.Items.Impl {
 
 			cursor.Goto(isEnemyNearbyCallInstr, MoveType.After);
 			if(!cursor.TryGotoNext(MoveType.After, instr => instr.MatchLdcR4(VANILLA_DAMAGE_STACK))) {
-				this.LogILMismatch(il, "stack damage", nameof(DroneDynamiteBehaviour.FixedUpdate));
+				this.OnILMismatch(il, "stack damage", nameof(DroneDynamiteBehaviour.FixedUpdate));
 				return;
 			}
 
@@ -138,7 +138,7 @@ namespace StackFix.Items.Impl {
 
 			cursor.Goto(isEnemyNearbyCallInstr, MoveType.After);
 			if(!cursor.TryGotoNext(MoveType.After, instr => instr.MatchLdcR4(VANILLA_COOLDOWN_BASE))) {
-				this.LogILMismatch(il, "cooldown", nameof(DroneDynamiteBehaviour.FixedUpdate));
+				this.OnILMismatch(il, "cooldown", nameof(DroneDynamiteBehaviour.FixedUpdate));
 				return;
 			}
 

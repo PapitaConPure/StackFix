@@ -145,12 +145,12 @@ namespace StackFix.Items.Impl {
 			if(!cursor.TryGotoNext(MoveType.After,
 				instr => instr.MatchLdsfld(typeof(DLC2Content.Items), nameof(DLC2Content.Items.DelayedDamage)),
 				instr => instr.MatchCallOrCallvirt<Inventory>(nameof(Inventory.GetItemCountEffective)))) {
-				this.LogILMismatch(il, "Warped Echo item count", nameof(HealthComponent.TakeDamageProcess));
+				this.OnILMismatch(il, "Warped Echo item count", nameof(HealthComponent.TakeDamageProcess));
 				return;
 			}
 
 			if(!cursor.TryGotoNext(MoveType.After, instr => instr.MatchLdcR4(1f - VANILLA_DAMAGE_REDUCTION_BASE))) {
-				this.LogILMismatch(il, "damage reduction multiplier", nameof(HealthComponent.TakeDamageProcess));
+				this.OnILMismatch(il, "damage reduction multiplier", nameof(HealthComponent.TakeDamageProcess));
 				return;
 			}
 
@@ -161,7 +161,7 @@ namespace StackFix.Items.Impl {
 			if(!cursor.TryGotoNext(MoveType.After,
 				instr => instr.MatchCallOrCallvirt<Inventory>(nameof(Inventory.GetItemCountEffective)),
 				instr => instr.MatchAdd())) {
-				this.LogILMismatch(il, "damage spread calculation", nameof(HealthComponent.TakeDamageProcess));
+				this.OnILMismatch(il, "damage spread calculation", nameof(HealthComponent.TakeDamageProcess));
 				return;
 			}
 
@@ -223,7 +223,7 @@ namespace StackFix.Items.Impl {
 			}
 
 			if(!found)
-				this.LogILMismatch(il, "delayedDamageRefreshTime", nameof(CharacterBody.UpdateDelayedDamage));
+				this.OnILMismatch(il, "delayedDamageRefreshTime", nameof(CharacterBody.UpdateDelayedDamage));
 		}
 
 		private float ModifyCooldown(float cooldown, CharacterBody body) {

@@ -146,14 +146,14 @@ namespace StackFix.Items.Impl {
 			ILCursor cursor = new(il);
 
 			if(!cursor.TryGotoNext(MoveType.After, instr => instr.MatchLdsfld(typeof(KnockbackFinUtil), nameof(KnockbackFinUtil.baseJuggles)))) {
-				this.LogILMismatch(il, "base juggles", nameof(HealthComponent.TakeDamageProcess));
+				this.OnILMismatch(il, "base juggles", nameof(HealthComponent.TakeDamageProcess));
 				return;
 			}
 
 			Instruction baseJugglesInstr = cursor.Prev;
 
 			if(!cursor.TryGotoNext(MoveType.After, instr => instr.MatchLdsfld(typeof(KnockbackFinUtil), nameof(KnockbackFinUtil.jugglesPerStackBeyond1)))) {
-				this.LogILMismatch(il, "stack juggles", nameof(HealthComponent.TakeDamageProcess));
+				this.OnILMismatch(il, "stack juggles", nameof(HealthComponent.TakeDamageProcess));
 				return;
 			}
 
@@ -185,7 +185,7 @@ namespace StackFix.Items.Impl {
 			ILCursor cursor = new(il);
 
 			if(!cursor.TryGotoNext(MoveType.After, instr => instr.MatchLdsfld(typeof(KnockbackFinUtil), nameof(KnockbackFinUtil.damageAddPerJuggle)))) {
-				this.LogILMismatch(il, "damageAddPerJuggle", nameof(KnockbackFinUtil.ModifyDamageInfo));
+				this.OnILMismatch(il, "damageAddPerJuggle", nameof(KnockbackFinUtil.ModifyDamageInfo));
 				return;
 			}
 
@@ -222,14 +222,14 @@ namespace StackFix.Items.Impl {
 			//Could probably remove the entire function but let's play it safer and just pass the two read-sites here through delegates.
 
 			if(!cursor.TryGotoNext(MoveType.After, instr => instr.MatchLdsfld(typeof(KnockbackFinUtil), nameof(KnockbackFinUtil.minCooldown)))) {
-				this.LogILMismatch(il, "minCooldown", nameof(KnockbackFinUtil.GetCooldown));
+				this.OnILMismatch(il, "minCooldown", nameof(KnockbackFinUtil.GetCooldown));
 				return;
 			}
 
 			Instruction minCooldownIstr = cursor.Prev;
 
 			if(!cursor.TryGotoNext(MoveType.After, instr => instr.MatchLdsfld(typeof(KnockbackFinUtil), nameof(KnockbackFinUtil.maxCooldown)))) {
-				this.LogILMismatch(il, "maxCooldown", nameof(KnockbackFinUtil.GetCooldown));
+				this.OnILMismatch(il, "maxCooldown", nameof(KnockbackFinUtil.GetCooldown));
 				return;
 			}
 

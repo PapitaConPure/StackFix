@@ -48,6 +48,7 @@ namespace StackFix.Items {
 		private readonly List<ExtraFix> extraFixes = [];
 		private readonly List<IConfigEntryObserver> itemFixConfigEntries = [];
 		private readonly List<LanguageAPI.LanguageOverlay> descriptionOverlays = [];
+		private bool hookingFailed;
 
 		public string Name => this.GetType().Name;
 
@@ -65,12 +66,12 @@ namespace StackFix.Items {
 			if(this.Initialized)
 				return;
 
-			Log.Debug($"Listening to general Plugin events from fix '{this.Name}'...");
+			Log.Debug($"Listening to general Plugin events from fix \"{this.Name}\"...");
 			StackFixPlugin.Enabled.SettingChanged          += this.ConfigEntry_SettingChanged;
 			StackFixPlugin.ShowStackingType.SettingChanged += this.ConfigEntry_SettingChanged;
 			StackFixPlugin.StackingFormat.SettingChanged   += this.ConfigEntry_SettingChanged;
 
-			Log.Debug($"Listening to particular item config entry changes from fix '{this.Name}'...");
+			Log.Debug($"Listening to particular item config entry changes from fix \"{this.Name}\"...");
 			foreach(IConfigEntryChangeObserver configEntry in this.itemFixConfigEntries)
 				configEntry.ObserveConfigEntryChanged(this.ConfigEntry_SettingChanged);
 
@@ -90,13 +91,13 @@ namespace StackFix.Items {
 
 			this.UnapplyFix();
 
-			Log.Debug($"Unsubscribing fix '{this.Name}' from particular item config entry changes...");
+			Log.Debug($"Unsubscribing fix \"{this.Name}\" from particular item config entry changes...");
 			foreach(IConfigEntryObserver configEntry in this.itemFixConfigEntries) {
 				configEntry.UnobserveConfigEntryChanged(this.ConfigEntry_SettingChanged);
 				configEntry.UnobserveConfigEntryMigrated(ModSettingsManager.ConfigEntryExt_SettingMigrated);
 			}
 
-			Log.Debug($"Unsubscribing fix '{this.Name}' from general Plugin events...");
+			Log.Debug($"Unsubscribing fix \"{this.Name}\" from general Plugin events...");
 			StackFixPlugin.StackingFormat.SettingChanged   -= this.ConfigEntry_SettingChanged;
 			StackFixPlugin.ShowStackingType.SettingChanged -= this.ConfigEntry_SettingChanged;
 			StackFixPlugin.Enabled.SettingChanged          -= this.ConfigEntry_SettingChanged;
@@ -119,21 +120,29 @@ namespace StackFix.Items {
 				return;
 
 			try {
-				Log.Debug($"Applying fix '{this.Name}' hooks...");
+				Log.Debug($"Applying fix \"{this.Name}\" hooks...");
+				this.hookingFailed = false;
 				this.ApplyHooks();
 
-				Log.Debug($"Applying fix '{this.Name}' description overlays...");
+				if(this.hookingFailed) {
+					this.hookingFailed = false;
+					Log.Debug($"Failed to apply hooks for fix \"{this.Name}\"...");
+					this.UnapplyHooks();
+					return;
+				}
+
+				Log.Debug($"Applying fix \"{this.Name}\" description overlays...");
 				this.ApplyDescriptionOverlays();
 
-				Log.Debug($"Applying fix '{this.Name}' extras...");
+				Log.Debug($"Applying fix \"{this.Name}\" extras...");
 				this.ApplyExtras();
 
 				if(LookingGlassCompat.Installed) {
-					Log.Debug($"Registering LookingGlass stats for '{this.Name}', as it is installed...");
+					Log.Debug($"Registering LookingGlass stats for \"{this.Name}\", as it is installed...");
 					this.RegisterLookingGlassStats();
 				}
 
-				Log.Debug($"Fix '{this.Name}' has been applied.");
+				Log.Debug($"Fix \"{this.Name}\" has been applied.");
 				this.Applied = true;
 			} catch {
 				try {
@@ -154,20 +163,21 @@ namespace StackFix.Items {
 
 		private void InnerUnapplyFix() {
 			if(LookingGlassCompat.Installed) {
-				Log.Debug($"Unregistering LookingGlass stats for fix '{this.Name}', as it is installed...");
+				Log.Debug($"Unregistering LookingGlass stats for fix \"{this.Name}\", as it is installed...");
 				this.UnregisterLookingGlassStats();
 			}
 
-			Log.Debug($"Unapplying fix '{this.Name}' extras...");
+			Log.Debug($"Unapplying fix \"{this.Name}\" extras...");
 			this.UnapplyExtras();
 
-			Log.Debug($"Unapplying fix '{this.Name}' description overlays...");
+			Log.Debug($"Unapplying fix \"{this.Name}\" description overlays...");
 			this.UnapplyDescriptionOverlays();
 
-			Log.Debug($"Unapplying fix '{this.Name}' hooks...");
+			Log.Debug($"Unapplying fix \"{this.Name}\" hooks...");
 			this.UnapplyHooks();
+			this.hookingFailed = false;
 
-			Log.Debug($"Fix '{this.Name}' has been unapplied.");
+			Log.Debug($"Fix \"{this.Name}\" has been unapplied.");
 			this.Applied = false;
 		}
 
@@ -204,7 +214,7 @@ namespace StackFix.Items {
 			try {
 				this.UpdateApplied();
 			} catch(Exception ex) {
-				Log.Error($"Failed to update item fix '{this.Name}' after setting change: {ex}");
+				Log.Error($"Failed to update item fix \"{this.Name}\" after setting change: {ex}");
 			}
 		}
 
@@ -252,8 +262,10 @@ namespace StackFix.Items {
 			this.Cleanup();
 		}
 
-		protected void LogILMismatch(ILContext il, string expectedDescription, string methodName) {
-			string message = $"Item fix '{this.Name}' will be skipped because it failed to match {expectedDescription} IL in {methodName}.";
+		protected void OnILMismatch(ILContext il, string expectedDescription, string methodName) {
+			this.hookingFailed = true;
+
+			string message = $"Item fix \"{this.Name}\" will be skipped because it failed to match {expectedDescription} IL in {methodName}.";
 
 			if(StackFixPlugin.DebugLogIL.Value)
 				message +=

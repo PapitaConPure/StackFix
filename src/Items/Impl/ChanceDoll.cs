@@ -95,20 +95,19 @@ namespace StackFix.Items.Impl {
 				instr => instr.MatchLdsfld(typeof(DLC2Content.Items), nameof(DLC2Content.Items.ExtraShrineItem)),
 				instr => instr.MatchCallOrCallvirt<Inventory>(nameof(Inventory.GetItemCountEffective)),
 				instr => instr.MatchStloc(out itemCountEffectiveLocalIndex))) {
-				this.LogILMismatch(il, "itemCountEffective assignment", nameof(ShrineChanceBehavior.AddShrineStack));
+				this.OnILMismatch(il, "itemCountEffective assignment", nameof(ShrineChanceBehavior.AddShrineStack));
 				return;
 			}
 
 			if(!cursor.TryGotoNext(MoveType.Before,
-				instr => instr.MatchLdloc(out _),
 				instr => instr.MatchCallOrCallvirt(typeof(CharacterBody), "get_master"),
 				instr => instr.MatchCallOrCallvirt(typeof(Util).FullName, nameof(Util.CheckRoll)))) {
-				this.LogILMismatch(il, "CheckRoll call", nameof(ShrineChanceBehavior.AddShrineStack));
+				this.OnILMismatch(il, "CheckRoll call", nameof(ShrineChanceBehavior.AddShrineStack));
 				return;
 			}
 
 			if(!cursor.TryGotoPrev(MoveType.After, instr => instr.MatchConvR4())) {
-				this.LogILMismatch(il, "jackpot chance f32 conversion", nameof(ShrineChanceBehavior.AddShrineStack));
+				this.OnILMismatch(il, "jackpot chance f32 conversion", nameof(ShrineChanceBehavior.AddShrineStack));
 				return;
 			}
 

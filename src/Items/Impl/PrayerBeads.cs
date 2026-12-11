@@ -99,14 +99,14 @@ namespace StackFix.Items.Impl {
 			ILCursor cursor = new(il);
 
 			if(!cursor.TryGotoNext(MoveType.After, instr => instr.MatchLdcR4(VANILLA_STATS_BASE))) {
-				this.LogILMismatch(il, "vanilla initial bonus stats", $"CharacterBody.{THAT_FUCKING_METHOD_I_HATE}");
+				this.OnILMismatch(il, "vanilla initial bonus stats", $"CharacterBody.{THAT_FUCKING_METHOD_I_HATE}");
 				return;
 			}
 
 			Instruction baseStatsInstr = cursor.Prev;
 
 			if(!cursor.TryGotoNext(MoveType.After, instr => instr.MatchLdcR4(VANILLA_STATS_STACK))) {
-				this.LogILMismatch(il, "vanilla bonus stats per stack", $"CharacterBody.{THAT_FUCKING_METHOD_I_HATE}");
+				this.OnILMismatch(il, "vanilla bonus stats per stack", $"CharacterBody.{THAT_FUCKING_METHOD_I_HATE}");
 				return;
 			}
 

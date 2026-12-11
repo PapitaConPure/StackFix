@@ -103,7 +103,7 @@ namespace StackFix.Items.Impl {
 			ILCursor cursor = new(il);
 
 			if(!cursor.TryGotoNext(MoveType.After, instr => instr.MatchLdcR4(VANILLA_DAMAGE_BASE))) {
-				this.LogILMismatch(il, "base damage", nameof(CharacterBody.GetIncreasedDamageFromMultiKillBuffsForCharacter));
+				this.OnILMismatch(il, "base damage", nameof(CharacterBody.GetIncreasedDamageFromMultiKillBuffsForCharacter));
 				return;
 			}
 
@@ -111,7 +111,7 @@ namespace StackFix.Items.Impl {
 
 			cursor.Index = 0;
 			if(!cursor.TryGotoNext(MoveType.After, instr => instr.MatchLdcR4(VANILLA_DAMAGE_STACK))) {
-				this.LogILMismatch(il, "stack damage", nameof(CharacterBody.GetIncreasedDamageFromMultiKillBuffsForCharacter));
+				this.OnILMismatch(il, "stack damage", nameof(CharacterBody.GetIncreasedDamageFromMultiKillBuffsForCharacter));
 				return;
 			}
 
@@ -139,7 +139,7 @@ namespace StackFix.Items.Impl {
 			ILCursor cursor = new(il);
 
 			if(!cursor.TryGotoNext(MoveType.After, instr => instr.MatchLdcR4(VANILLA_COMBO_MAX_BASE))) {
-				this.LogILMismatch(il, "base max combo", nameof(CharacterBody.GetMaxIncreasedDamageMultiKillBuffsForCharacter));
+				this.OnILMismatch(il, "base max combo", nameof(CharacterBody.GetMaxIncreasedDamageMultiKillBuffsForCharacter));
 				return;
 			}
 
@@ -147,7 +147,7 @@ namespace StackFix.Items.Impl {
 
 			cursor.Index = 0;
 			if(!cursor.TryGotoNext(MoveType.After, instr => instr.MatchLdcR4(VANILLA_COMBO_MAX_STACK))) {
-				this.LogILMismatch(il, "stack max combo", nameof(CharacterBody.GetMaxIncreasedDamageMultiKillBuffsForCharacter));
+				this.OnILMismatch(il, "stack max combo", nameof(CharacterBody.GetMaxIncreasedDamageMultiKillBuffsForCharacter));
 				return;
 			}
 

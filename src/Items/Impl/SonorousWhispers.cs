@@ -100,19 +100,19 @@ namespace StackFix.Items.Impl {
 				instr => instr.MatchLdsfld(typeof(DLC2Content.Items), nameof(DLC2Content.Items.ItemDropChanceOnKill)),
 				instr => instr.MatchCallOrCallvirt<Inventory>(nameof(Inventory.GetItemCountEffective)),
 				instr => instr.MatchStloc(out itemCountEffectiveLocalIndex))) {
-				this.LogILMismatch(il, "itemCountEffective assignment", "GlobalEventManager.OnCharacterDeath");
+				this.OnILMismatch(il, "itemCountEffective assignment", "GlobalEventManager.OnCharacterDeath");
 				return;
 			}
 
 			if(!cursor.TryGotoNext(MoveType.After, instr => instr.MatchCallOrCallvirt<CharacterBody>("get_isElite"))) {
-				this.LogILMismatch(il, "isElite call", "GlobalEventManager.OnCharacterDeath");
+				this.OnILMismatch(il, "isElite call", "GlobalEventManager.OnCharacterDeath");
 				return;
 			}
 
 			Instruction isEliteInstr = cursor.Prev;
 
 			if(!cursor.TryGotoNext(MoveType.After, instr => instr.MatchLdcR4(VANILLA_CHANCE_BASE_PERCENT))) {
-				this.LogILMismatch(il, "base elite drop chance", "GlobalEventManager.OnCharacterDeath");
+				this.OnILMismatch(il, "base elite drop chance", "GlobalEventManager.OnCharacterDeath");
 				return;
 			}
 
@@ -120,7 +120,7 @@ namespace StackFix.Items.Impl {
 
 			cursor.Goto(isEliteInstr, MoveType.After);
 			if(!cursor.TryGotoNext(MoveType.After, instr => instr.MatchLdcR4(VANILLA_CHANCE_STACK_PERCENT))) {
-				this.LogILMismatch(il, "stack elite drop chance", "GlobalEventManager.OnCharacterDeath");
+				this.OnILMismatch(il, "stack elite drop chance", "GlobalEventManager.OnCharacterDeath");
 				return;
 			}
 
