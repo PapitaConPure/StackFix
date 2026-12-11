@@ -1,3 +1,6 @@
+### v2.6.8
+* Improved Chance Doll and Sonorous Whisper IL matching for better compatibility with other mods.
+
 ### v2.6.7
 * Fixed the "Log IL on Mismatch Error" setting not appearing through Risk of Options. This is literally a one-line fix btw.
 
